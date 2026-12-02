@@ -139,11 +139,13 @@ export function Modal({
   children,
   onClose,
   wide = false,
+  dismissible = true,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   wide?: boolean;
+  dismissible?: boolean;
 }) {
   const { t, locale, changeLocale, locked } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
@@ -156,13 +158,14 @@ export function Modal({
     return () => dialog?.close();
   }, []);
   return (
-    <dialog ref={ref} aria-label={title} className={wide ? 'modal wide' : 'modal'} onCancel={onClose}>
+    <dialog ref={ref} aria-label={title} className={wide ? 'modal wide' : 'modal'}
+      onCancel={event=>{if(dismissible)onClose();else event.preventDefault()}}>
       <div className="modal-languages">
         <LanguageSwitcher locale={locale} onChange={changeLocale} label={t('language')} />
       </div>
       <div className="modal-heading">
         <h2>{title}</h2>
-        <button type="button" aria-label={t('close')} className="icon-button" onClick={onClose}>
+        <button type="button" aria-label={t('close')} className="icon-button" onClick={onClose} disabled={!dismissible}>
           <X size={21} />
         </button>
       </div>

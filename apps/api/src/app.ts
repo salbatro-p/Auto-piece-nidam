@@ -12,6 +12,7 @@ import { registerCatalog } from './catalog.js';
 import { registerOperations } from './operations.js';
 import { registerImports } from './imports.js';
 import { registerBins } from './bins.js';
+import { registerStockQuality } from './stock-quality.js';
 import { registerPricing } from './pricing.js';
 import { registerCatalogLinks } from './catalog-links.js';
 import { registerOpeningBalances } from './opening-balances.js';
@@ -146,6 +147,7 @@ export async function createApp(pool: Pool, options: { logger?: boolean } = {}) 
   registerOperations(app, pool);
   registerImports(app, pool);
   registerBins(app, pool);
+  registerStockQuality(app, pool);
   registerPricing(app, pool);
   registerCatalogLinks(app, pool);
   registerOpeningBalances(app, pool);

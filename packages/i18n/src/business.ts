@@ -1,15 +1,19 @@
 import { IntlMessageFormat } from 'intl-messageformat';
 import type { Locale } from './index';
 import { extraMessages } from './extra';
+import { stockQualityMessages } from './stock-quality';
 import { mediaMessages } from './media';
 import { globalCatalogMessages } from './global-catalog';
 import { workspaceMessages } from './workspace';
+import { stockReceiptMessages } from './stock-receipts';
 // Human linguistic and accounting review is a release gate; these authored strings are NOT represented as professionally approved.
 const messages = {
+  ...stockQualityMessages,
   ...extraMessages,
   ...mediaMessages,
   ...globalCatalogMessages,
   ...workspaceMessages,
+  ...stockReceiptMessages,
   language: ['Language', 'Langue', 'اللغة'],
   privateWorkspace: ['Private workspace', 'Espace privé', 'مساحة عمل خاصة'],
   demo: ['ISOLATED DEMO', 'DÉMONSTRATION ISOLÉE', 'بيئة تجريبية معزولة'],
@@ -127,6 +131,9 @@ const messages = {
   lowStock: ['Low stock', 'Stock faible', 'مخزون منخفض'],
   outOfStock: ['Out of stock', 'Rupture de stock', 'نفد المخزون'],
   stockValue: ['Inventory value', 'Valeur du stock', 'قيمة المخزون'],
+  stockAgeTitle: ['References without sales in 90 days', 'Références sans vente depuis 90 jours', 'مراجع بلا مبيعات منذ 90 يوماً'],
+  stockAgeWindow: ['Stock held 90 days ago and available today. Up to five references are shown, starting with the largest available quantity.', 'Références en stock il y a 90 jours et disponibles aujourd’hui. Jusqu’à cinq références sont affichées, par quantité disponible décroissante.', 'مراجع كانت في المخزون قبل 90 يوماً وما زالت متاحة اليوم. تظهر حتى خمسة مراجع مرتبة حسب الكمية المتاحة من الأكبر إلى الأصغر.'],
+  stockAgeNeedsHistory: ['Requires 90 days of recorded stock history.', 'Nécessite 90 jours d’historique de stock.', 'يتطلب سجل مخزون يغطي 90 يوماً.'],
   activeProducts: ['Catalog references', 'Références catalogue', 'مراجع الكتالوج'],
   dailySales: ['Sales today', 'Ventes du jour', 'مبيعات اليوم'],
   recentMovements: ['Recent movements', 'Derniers mouvements', 'الحركات الأخيرة'],

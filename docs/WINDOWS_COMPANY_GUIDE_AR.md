@@ -53,3 +53,37 @@ node scripts/company-recovery.mjs restore D:\Backups\company-001.cms recovery-ce
 ```
 
 الأداة كتتحقق من تشفير الأرشيف وبصمات مكوناته وكتخلق قاعدة ومجلد جديدين. ملف `application.env` داخل مجلد الاسترجاع كيشير للقاعدة والوسائط المسترجعة. لاختبار الدخول بالتوازي، اختار منافذ loopback مختلفة فـ`API_PORT` و`APP_ORIGINS` ديال **النسخة المسترجعة**. شغّلها من مجلد الإصدار باستعمال `node --import=tsx scripts/company-local.mjs start D:\AutoParts\RestoreTrial`. طابق سجلات المخزون والوصل والصورة، وجرّب حساب المالك والموظف. أي تحويل نهائي للمحل قرار مستقل ديال المالك.
+
+## جدولة النسخ ومراقبة المخزون
+
+من مجلد الإصدار وتحت حساب Windows ديال المحل، استعمل PowerShell 7. اختار مسار جديد داخل قرص عندو مساحة كافية للنسخ، ومسار شهادة التشفير العمومية اللي استعملتي فالاسترجاع. بدّل المسارات فهاد المثال حسب جهاز المحل.
+
+```powershell
+$protection = '.\scripts\company-protection.ps1'
+$companyDir = 'D:\AutoParts\Company01'
+$archives   = 'E:\AutoPartsBackups'
+$publicCert = 'D:\AutoParts\Certificates\recovery-cert.pem'
+$pgBin = 'C:\Program Files\PostgreSQL\18\bin'
+$opensslBin = 'C:\Program Files\Git\usr\bin\openssl.exe'
+& $protection -Action Configure -Directory $companyDir -ArchiveDirectory $archives -Certificate $publicCert -PostgresBin $pgBin -OpenSsl $opensslBin -Language ar
+& $protection -Action Plan -Directory $companyDir
+& $protection -Action Run -Directory $companyDir
+& $protection -Action Status -Directory $companyDir
+```
+
+فنتيجة Status غتلقى `lastSuccess.file` و`lastSuccess.sha256`. خذ داك الأرشيف وجرّب استرجاعه فقاعدة ومجلد جديدين بالطريقة اللي فوق. باش تبدا الجدولة من بعد التحقق، استعمل الأمر التالي.
+
+```powershell
+& $protection -Action Schedule -Directory $companyDir
+```
+
+بالإعداد المعتاد كيتصاوب أرشيف مشفّر كامل كل 15 دقيقة، وكتوقع مراجعة كل 5 دقايق. كيبان التنبيه إلا فاتت 40 دقيقة على آخر نسخة ناجحة. هاد المهام كتحتاج الحاسوب شاعل وحساب Windows المختار مسجّل الدخول. التخزين كيحتاج مساحة لكل نسخة كاملة. احتفظ بالأرشيفات حسب المدة اللي قررات الشركة وجرّب نسخة مستقلة خارج هاد الجهاز.
+
+ملي يبان تنبيه، افتح `protection\attention.json` فمجلد الشركة، أو رجع لأمر Status. الرسالة كتوضح واش آخر محاولة فشلات، تأخر النسخ، تبدل الملف، ولا المخزون ما تطابقش مع الحركات. سجل التنبيهات والمراجعات كاين فـ`protection\events.ndjson`. إلا وقع فرق فالجرد، وقف الحركات ديال المراجع المعنية وراجع الوصل والرف مع المسؤول. إلا كان تنبيه على عملية تقطعات، راجع واش العملية ما زالت خدامة قبل ClearLock.
+
+```powershell
+& $protection -Action Check -Directory $companyDir
+& $protection -Action Unschedule -Directory $companyDir
+```
+
+استعمل Unschedule من مجلد الإصدار القديم ملي تحتاج تبدّل الجهاز أو مكان الإصدار. من المجلد الجديد راجع Plan وشغّل Schedule، ومن بعد تأكد من آخر نسخة ومن وقت الفحص.

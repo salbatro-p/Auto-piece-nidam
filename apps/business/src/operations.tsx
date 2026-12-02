@@ -11,8 +11,10 @@ import {Attributes} from './technical-attributes';
 import {RetailAttributeEditor} from './retail-attributes';
 import { Replacements } from './catalog-links';
 import { ReferenceValue } from './reference-value';
+import { buildReceipt, newReceipt, ReceiptEditor, ReceiptReview } from './stock-receipt';
 import { OpeningBalances } from './opening-balances';
 import { Bins } from './bins';
+import { StockQuality } from './stock-quality';
 import { PartSuppliers,ShelfLocator } from './workspace';
 import { priceTotals, type TaxSettings } from '../../../packages/contracts/src/pricing';
 import React, { useEffect, useRef, useState } from 'react';
@@ -123,7 +125,13 @@ export function WarehouseSelect({
   );
 }
 export function whole(value: string, zero = false) {
-  const n = parseMoney(value) / 100;
+  let minor: number;
+  try {
+    minor = parseMoney(value);
+  } catch {
+    throw new ApiError('INVALID_QUANTITY');
+  }
+  const n = minor / 100;
   if (!Number.isInteger(n) || n < (zero ? 0 : 1)) throw new ApiError('INVALID_QUANTITY');
   return n;
 }
@@ -253,6 +261,20 @@ export function Dashboard({
               <strong>{quantity(count!, locale)}</strong>
             </button>
           ))}
+          {leadsShop && data && (
+            <details className="stock-age" data-testid="stock-age">
+              <summary>
+                <span>{t('stockAgeTitle')}</span>
+                <strong>{data.historyAvailable ? quantity(data.slowMoving, locale) : '—'}</strong>
+              </summary>
+              <p>{t(data.historyAvailable ? 'stockAgeWindow' : 'stockAgeNeedsHistory')}</p>
+              {!!data.slowMovingExamples?.length && <ul>
+                {data.slowMovingExamples.map((item: {sku: string; pieces: number}) => (
+                  <li key={item.sku}><bdi>{item.sku}</bdi><span>{quantity(item.pieces,locale)} {t('PCS')}</span></li>
+                ))}
+              </ul>}
+            </details>
+          )}
           {can('costs') && (
             <div className="attention-row">
               <span>{t('stockValue')}</span>
@@ -1538,25 +1560,29 @@ export function Inventory({ entry }: { entry?: { product?: Product; warehouseId?
   const [operation, setOperation] = useState<Operation>(
     can('receive') ? 'receiptOperation' : can('returns') ? 'return' : 'count',
   );
+  const [receiptDraft, setReceiptDraft] = useState(newReceipt);
   const [productId, setProduct] = useState(''),
     [product, setProductDetails] = useState<Product>(),
     [warehouseId, setWarehouse] = useState(''),
     [target, setTarget] = useState(''),
     [qty, setQty] = useState('1'),
-    [unit, setUnit] = useState('PCS'),
-    [reference, setReference] = useState(''),
     [condition, setCondition] = useState('SELLABLE'),
     [reason, setReason] = useState(''),
     [saleId, setSaleId] = useState(''),
+    [returnBin, setReturnBin] = useState(''),
     [recordId, setRecordId] = useState(''),
-    [purchaseId, setPurchaseId] = useState(''),
-    [preview, setPreview] = useState<{ path: string; body: unknown } | null>(null),
+    [preview, setPreview] = useState<{ path: string; body: unknown; receiptRows?: ReturnType<typeof buildReceipt>['review'] } | null>(null),
     [error, setError] = useState<unknown>(),
     [result, setResult] = useState<any>();
   const mutation = useMutation();
   useEffect(() => {
     if (!entry) return;
-    if (entry.receipt && can('receive')) setOperation('receiptOperation');
+    if (entry.receipt && can('receive')) {
+      setOperation('receiptOperation');
+      if (entry.product) setReceiptDraft(previous => ({
+        ...previous, lines: previous.lines.map((line, index) => index === 0 ? { ...line, product: entry.product } : line),
+      }));
+    }
     if (entry.reviewCounts && (can('approve') || can('counts'))) setOperation(can('approve') ? 'approveCount' : 'count');
     if (entry.warehouseId) setWarehouse(entry.warehouseId);
     if (entry.product) {
@@ -1567,6 +1593,7 @@ export function Inventory({ entry }: { entry?: { product?: Product; warehouseId?
   const wh = warehouseId || warehouses[0]?.id || '';
   const stock = useLoad<{ items: Product[] }>('/products');
   const returnList = useLoad<{ items: any[] }>('/inventory/returns');
+  const returnBins = useLoad<{items:{id:string;code:string}[]}>(operation==='return'&&wh ? '/bins?warehouseId='+wh : null);
   const counts = useLoad<{ items: any[] }>('/inventory/counts');
   const allowed = (
     [
@@ -1585,25 +1612,18 @@ export function Inventory({ entry }: { entry?: { product?: Product; warehouseId?
       let path = '',
         body: unknown;
       switch (operation) {
-        case 'receiptOperation':
-          path = '/inventory/receipts';
-          body = {
-            productId,
-            warehouseId: wh,
-            quantity: whole(qty),
-            unit,
-            reference,
-            condition,
-            ...(purchaseId ? { purchaseId } : {}),
-          };
-          break;
+        case 'receiptOperation': {
+          const receipt = buildReceipt(receiptDraft, wh);
+          setPreview({ path: '/inventory/receipts', body: receipt.body, receiptRows: receipt.review });
+          return;
+        }
         case 'transfer':
           path = '/inventory/transfers';
           body = { productId, fromWarehouseId: wh, toWarehouseId: target, quantity: whole(qty), reason };
           break;
         case 'return':
           path = '/inventory/returns';
-          body = { productId, saleId, warehouseId: wh, quantity: whole(qty), reason };
+          body = { productId, saleId, warehouseId: wh, quantity: whole(qty), reason, ...(returnBin?{binId:returnBin}:{}) };
           break;
         case 'count':
           path = '/inventory/counts';
@@ -1629,6 +1649,7 @@ export function Inventory({ entry }: { entry?: { product?: Product; warehouseId?
     if (r) {
       setResult(r);
       setPreview(null);
+      if (preview.receiptRows) setReceiptDraft(newReceipt());
       stock.reload();
       returnList.reload();
       counts.reload();
@@ -1639,6 +1660,7 @@ export function Inventory({ entry }: { entry?: { product?: Product; warehouseId?
     <>
       <PageHeading title="inventory" hint="inventoryHint">
         <OpeningBalances />
+        <StockQuality onSaved={()=>{stock.reload();returnList.reload()}} />
         <Bins entry={entry?.bin || entry?.warehouseId ? entry : undefined} />
       </PageHeading>
       <div className="inventory-layout">
@@ -1665,7 +1687,10 @@ export function Inventory({ entry }: { entry?: { product?: Product; warehouseId?
               </div>
               <form noValidate onSubmit={prepare}>
                 <fieldset disabled={!!preview || mutation.busy} className="form-grid">
-                  {!['inspection', 'approveCount'].includes(operation) ? (
+                  {operation === 'receiptOperation' ? (
+                    <ReceiptEditor draft={receiptDraft} setDraft={setReceiptDraft} warehouseId={wh}
+                      onWarehouse={setWarehouse} lastReceiptId={result?.id} />
+                  ) : !['inspection', 'approveCount'].includes(operation) ? (
                     <>
                       <div className="span-2">
                         <ProductSelect
@@ -1678,7 +1703,7 @@ export function Inventory({ entry }: { entry?: { product?: Product; warehouseId?
                           }}
                         />
                       </div>
-                      <WarehouseSelect value={wh} onChange={setWarehouse} />
+                      <WarehouseSelect value={wh} onChange={id=>{setWarehouse(id);setReturnBin('')}} />
                       <Field label={t(operation === 'count' ? 'counted' : 'quantity')}>
                         <input
                           data-testid="receipt-quantity"
@@ -1688,46 +1713,6 @@ export function Inventory({ entry }: { entry?: { product?: Product; warehouseId?
                           onChange={(e) => setQty(e.target.value)}
                         />
                       </Field>
-                      {operation === 'receiptOperation' && (
-                        <>
-                          <Field label={t('unit')}>
-                            <select
-                              data-testid="receipt-unit"
-                              value={unit}
-                              onChange={(e) => setUnit(e.target.value)}
-                            >
-                              <option value="PCS">{t('PCS')}</option>
-                              <option value="CARTON">
-                                {t('CARTON')} · {product?.packSize ?? '—'} PCS
-                              </option>
-                            </select>
-                          </Field>
-                          <Field label={t('condition')}>
-                            <select value={condition} onChange={(e) => setCondition(e.target.value)}>
-                              {['SELLABLE', 'QUARANTINE', 'DAMAGED'].map((s) => (
-                                <option key={s} value={s}>
-                                  {t(s as MessageKey)}
-                                </option>
-                              ))}
-                            </select>
-                          </Field>
-                          <Field label={t('reference')}>
-                            <input
-                              data-testid="receipt-reference"
-                              dir="auto"
-                              value={reference}
-                              onChange={(e) => setReference(e.target.value)}
-                            />
-                          </Field>
-                          <Field label={`${t('purchaseId')} · ${t('optional')}`}>
-                            <input
-                              dir="ltr"
-                              value={purchaseId}
-                              onChange={(e) => setPurchaseId(e.target.value)}
-                            />
-                          </Field>
-                        </>
-                      )}
                       {operation === 'transfer' && (
                         <Field label={t('destination')}>
                           <select value={target} onChange={(e) => setTarget(e.target.value)}>
@@ -1743,15 +1728,20 @@ export function Inventory({ entry }: { entry?: { product?: Product; warehouseId?
                         </Field>
                       )}
                       {operation === 'return' && (
+                        <>
                         <Field label={t('saleId')}>
                           <input dir="ltr" value={saleId} onChange={(e) => setSaleId(e.target.value)} />
                         </Field>
+                        <Field label={t('binCode')}><select value={returnBin} onChange={e=>setReturnBin(e.target.value)}>
+                          <option value="">{t('qualityDefaultBin')}</option>
+                          {returnBins.data?.items.map(b=><option key={b.id} value={b.id}>{b.code}</option>)}
+                        </select></Field>
+                        <ErrorBanner error={returnBins.error}/>
+                        </>
                       )}
-                      {operation !== 'receiptOperation' && (
-                        <Field label={t('reason')}>
-                          <textarea value={reason} onChange={(e) => setReason(e.target.value)} />
-                        </Field>
-                      )}
+                      <Field label={t('reason')}>
+                        <textarea value={reason} onChange={(e) => setReason(e.target.value)} />
+                      </Field>
                     </>
                   ) : (
                     <>
@@ -1794,21 +1784,13 @@ export function Inventory({ entry }: { entry?: { product?: Product; warehouseId?
                     <h3>{t('preview')}</h3>
                     <p>
                       {t(operation)}{' '}
-                      {product && (
+                      {!preview.receiptRows && product && (
                         <>
                           · <bdi>{product.sku}</bdi>
                         </>
                       )}
                     </p>
-                    {operation === 'receiptOperation' && (
-                      <strong>
-                        {t('receiptPreview', {
-                          quantity: qty,
-                          pack: unit === 'CARTON' ? (product?.packSize ?? 1) : 1,
-                          pieces: whole(qty) * (unit === 'CARTON' ? (product?.packSize ?? 1) : 1),
-                        })}
-                      </strong>
-                    )}
+                    {preview.receiptRows && <ReceiptReview rows={preview.receiptRows} />}
                     <div className="form-actions">
                       <button
                         className="button secondary"

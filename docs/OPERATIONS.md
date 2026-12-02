@@ -38,6 +38,14 @@ For database outage, UI remains draft/read-only and reports unconfirmed writes. 
 
 ## Monitoring to provision before pilot
 
+### Windows company backup and stock monitoring
+
+Run `scripts/company-protection.ps1` from the company release under PowerShell 7. The operator chooses the company directory, a new private archive directory outside it, PostgreSQL's bin directory, OpenSSL and the **public encryption certificate**. Configure creates the directories and policy. Plan prints the two proposed actions, arguments and account. Run takes one encrypted snapshot, hashes it and reconciles stock and shelf balances with their ledgers in a read-only transaction. Check verifies the most recent archive against its recorded SHA-256 and repeats reconciliation. Status reads the saved results. See the [Windows setup and operator commands](WINDOWS_COMPANY_GUIDE_AR.md#جدولة-النسخ-ومراقبة-المخزون).
+
+After testing Run and restoring a copy through the recovery procedure, Schedule registers two local tasks for that signed-in Windows account. The defaults are a full backup every 15 minutes, a check every 5 minutes and a stale warning after 40 minutes. Windows can catch up when the computer is awake and the account is signed in. Each full snapshot uses additional disk space. Size the private archive volume for the observed archive size, frequency and retention period, and arrange a separate restore-tested copy off the machine.
+
+Read `<company>/protection/attention.json` for the last check, `events.ndjson` for changes in alert state, and `notification.json` for Windows Application log delivery. The local alert journal works with limited Windows accounts that cannot write the Application log. Status return codes are 0 for healthy, 2 for issues and 3 for execution failure. A stopped process can leave a lock. Review the stored process ID, backup and reconciliation status before using ClearLock. Genuine stock differences require the ledger investigation described above. To move the scheduled tasks to a new software release, use Unschedule from the original release before registering and checking them from the new release.
+
 Track API availability/error rate and request latency, authentication failures, PostgreSQL disk/CPU/connections/lock waits/deadlocks, stock reconciliation mismatches, pending/expired reservations, import queue/error counts, outbox retries and backup age. Production alert recipients, delivery channels and thresholds are not configured here. Proposed availability 99.9% is not an observed service level.
 
 ## Migration and rollback
