@@ -14,7 +14,7 @@ test('Stock quality keeps multilingual drafts, protects returns and posts decisi
   await switchLanguage(page,'en');
   const session=await currentSession(page);
   const warehouse=(await (await page.request.get('/api/warehouses')).json()).items[0];
-  const sku='QUALITY-'+randomUUID();
+  const sku='QUALITY-LONG-AXLE-BEARING-'+randomUUID()+'-R';
   async function post(path:string,data:object) {
     const response=await page.request.post('/api'+path,{data,headers:{
       'x-csrf-token':session.csrfToken,'idempotency-key':randomUUID(),
@@ -37,6 +37,8 @@ test('Stock quality keeps multilingual drafts, protects returns and posts decisi
   const dialog=page.getByRole('dialog');
   await dialog.getByLabel(t('en','search'),{exact:true}).fill(sku);
   await dialog.getByTestId('quality-product').selectOption(product.id);
+  await dialog.getByLabel(t('en','search'),{exact:true}).fill('QUALITY-LONG');
+  const selectedSku=dialog.getByTestId('quality-selected-sku');
   const location=dialog.getByTestId('quality-bin'),amount=dialog.getByTestId('quality-quantity');
   const reason=dialog.getByTestId('quality-reason'),submit=dialog.getByTestId('quality-submit');
   await location.selectOption(bin.id);await amount.fill('4');await reason.fill('Inspect physical stock');
@@ -47,6 +49,9 @@ test('Stock quality keeps multilingual drafts, protects returns and posts decisi
       await expect(dialog).toHaveAccessibleName(t(lang,'stockQuality'));
       await expect(location).toHaveValue(bin.id);await expect(amount).toHaveValue('4');
       await expect(reason).toHaveValue('Inspect physical stock');
+      await expect(selectedSku).toHaveText(sku);
+      await expect(selectedSku).toHaveAttribute('dir','ltr');
+      expect(await selectedSku.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
       await expect(submit).toHaveText(t(lang,'qualityHold'));
       expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
       const accessibility=await new AxeBuilder({page}).include('dialog[open]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();

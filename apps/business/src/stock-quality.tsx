@@ -77,6 +77,9 @@ export function StockQuality({onSaved}:{onSaved:()=>void}) {
             <WarehouseSelect value={warehouseId} onChange={id=>{setWarehouse(id);resetSelection();setMode('hold')}}/>
             <ProductSelect testId="quality-product" value={product?.id??''} selectedProduct={product}
               onChange={(_,p)=>{setProduct(p);resetSelection();setMode('hold')}}/>
+            {product && <Field label={t('sku')}>
+              <bdi className="quality-selected-sku" data-testid="quality-selected-sku" dir="ltr">{product.sku}</bdi>
+            </Field>}
             <Field label={t('operation')}><select data-testid="quality-operation" value={mode}
               onChange={e=>{setMode(e.target.value as Mode);resetSelection()}}>
               <option value="hold">{t(labels.hold)}</option>
