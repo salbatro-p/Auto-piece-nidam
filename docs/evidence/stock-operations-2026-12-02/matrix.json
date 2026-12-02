@@ -1,0 +1,630 @@
+{
+  "capturedOn": "2026-12-02",
+  "run": "isolated-1796219737799",
+  "sourceCheckout": "0671e19abe8bea40fc412f3378ffe5772246dcc8",
+  "captureMethod": "Playwright fullPage screenshot on local Windows Chromium against isolated synthetic PostgreSQL inventory",
+  "specs": [
+    {
+      "screen": "delivery-note-review",
+      "path": "tests/e2e/multiline-receipt.spec.ts",
+      "snapshotSha256": "852616ab31c85e18f48c18b55ce2f4058bcb0d77d65a130fc9b0de5e7f16c898"
+    },
+    {
+      "screen": "quality-hold",
+      "path": "tests/e2e/stock-quality.spec.ts",
+      "snapshotSha256": "cbe7998afbc7980d02486302c14257410326c26812fce9eb20757c9059c7164c"
+    }
+  ],
+  "browserReport": {
+    "sha256": "40088213baed41f8dc2d47084ee6c23fb6c29dd9590bc0672de5cf7403e944d9",
+    "startTime": "2026-12-02T13:56:02.835Z",
+    "duration": 660906.72,
+    "expected": 35,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "coreRun": {
+    "sha256": "c55d367f374df355585d6787bcc75391e9076dc6465706f5b3a077e6dd976295",
+    "passed": 67,
+    "failed": 0
+  },
+  "contactSheet": {
+    "file": "contact-sheet.jpg",
+    "sha256": "989ba3e92e2a4899979914023d2acf25b29beef7648ec2d43fb795df663a07b2"
+  },
+  "jpgConversion": {
+    "quality": 90,
+    "chromaSubsampling": "4:4:4",
+    "resized": false
+  },
+  "captures": [
+    {
+      "screen": "delivery-note-review",
+      "locale": "ar",
+      "direction": "rtl",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "capture": {
+        "width": 320,
+        "height": 3983,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-320-ar.png",
+      "originalSha256": "5c0e032700beb7ef78a0d3a7205bf9b1dca3fb65c8069574878988c878914b04",
+      "jpg": "delivery-note-review-320-ar.jpg",
+      "jpgSha256": "4378fae80fc5f92c009a0a1d8d894f001d939d0f89d16a6f2727384a45ec6694",
+      "contactSheetRegion": {
+        "left": 26,
+        "top": 2171,
+        "width": 268,
+        "height": 403
+      }
+    },
+    {
+      "screen": "delivery-note-review",
+      "locale": "fr",
+      "direction": "ltr",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "capture": {
+        "width": 320,
+        "height": 4073,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-320-fr.png",
+      "originalSha256": "4a160b4230e00087d0a60a050fc3b21c6a363253e18697008c71655507e717ee",
+      "jpg": "delivery-note-review-320-fr.jpg",
+      "jpgSha256": "9e41368c849aef9e057278c72125349fe07ec3afe4b74a6196d4c7f7d2713df9",
+      "contactSheetRegion": {
+        "left": 26,
+        "top": 2214,
+        "width": 268,
+        "height": 421
+      }
+    },
+    {
+      "screen": "delivery-note-review",
+      "locale": "en",
+      "direction": "ltr",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "capture": {
+        "width": 320,
+        "height": 3983,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-320-en.png",
+      "originalSha256": "3fd1b23266e47f7b14af7b47d938b256db1e59ff38eab3ae6f8b00cb287dea38",
+      "jpg": "delivery-note-review-320-en.jpg",
+      "jpgSha256": "a8ea7901fafe870ccb8c2e4d73b38cb98e797e02aa80c426a73ee0554814a782",
+      "contactSheetRegion": {
+        "left": 26,
+        "top": 2148,
+        "width": 268,
+        "height": 421
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "ar",
+      "direction": "rtl",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "capture": {
+        "width": 320,
+        "height": 2928,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-320-ar.png",
+      "originalSha256": "9a1379ec7b05125b8e5a1b836355b7736ed4e8b4c0be2dca7a17e9dd134517f6",
+      "jpg": "quality-hold-320-ar.jpg",
+      "jpgSha256": "ce726aa9158550a1f311588fd61e58f5856a7be43ec1a270f62d834107f5c5d7",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "fr",
+      "direction": "ltr",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "capture": {
+        "width": 320,
+        "height": 2928,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-320-fr.png",
+      "originalSha256": "ea99a6873ee99faf0c299696a3b73925d075c1c3a27d5e80989c2962f62b2857",
+      "jpg": "quality-hold-320-fr.jpg",
+      "jpgSha256": "741e69a9cbc936d015677b96b02823f01519da90b3c0b5df766e8100413707e1",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "en",
+      "direction": "ltr",
+      "viewport": {
+        "width": 320,
+        "height": 844
+      },
+      "capture": {
+        "width": 320,
+        "height": 2904,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-320-en.png",
+      "originalSha256": "878f89f52471946acb806db4a2f9b4898bff29f2fd32505d4902991746a894a6",
+      "jpg": "quality-hold-320-en.jpg",
+      "jpgSha256": "b7e992d5eb08c72319873bd94e5d844e9e223bd48e25c967e53084bd1b92fc37",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 320,
+        "height": 844
+      }
+    },
+    {
+      "screen": "delivery-note-review",
+      "locale": "ar",
+      "direction": "rtl",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "capture": {
+        "width": 390,
+        "height": 3715,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-390-ar.png",
+      "originalSha256": "e525a8a0f6fb25980d889e093f4a033a653f2a08e780e412739bb337eaf50b6c",
+      "jpg": "delivery-note-review-390-ar.jpg",
+      "jpgSha256": "2051548e2592a4c51c1b6de2b3a173bbe43f9c9edb9de7e7fd231e25dbdfa1f3",
+      "contactSheetRegion": {
+        "left": 26,
+        "top": 2048,
+        "width": 338,
+        "height": 403
+      }
+    },
+    {
+      "screen": "delivery-note-review",
+      "locale": "fr",
+      "direction": "ltr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "capture": {
+        "width": 390,
+        "height": 3797,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-390-fr.png",
+      "originalSha256": "0e0222a29252651b4ebaf5cd5322250e10202868f0ac9f8836705a97d6b89fa7",
+      "jpg": "delivery-note-review-390-fr.jpg",
+      "jpgSha256": "b72e18bc7b3853140979d1964463c3da8e39189db2b01f7ba6317395bb689c5c",
+      "contactSheetRegion": {
+        "left": 26,
+        "top": 2128,
+        "width": 338,
+        "height": 405
+      }
+    },
+    {
+      "screen": "delivery-note-review",
+      "locale": "en",
+      "direction": "ltr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "capture": {
+        "width": 390,
+        "height": 3701,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-390-en.png",
+      "originalSha256": "410b50d74e5c9ef31165fb0b7afdabf2fc774405a2dcca4d897c73b6c6dfa196",
+      "jpg": "delivery-note-review-390-en.jpg",
+      "jpgSha256": "fdde33eac972b816d8075dc7c90088c83c19f9c9d17be2cb0dc855b88c007dbd",
+      "contactSheetRegion": {
+        "left": 26,
+        "top": 2041,
+        "width": 338,
+        "height": 405
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "ar",
+      "direction": "rtl",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "capture": {
+        "width": 390,
+        "height": 2654,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-390-ar.png",
+      "originalSha256": "72895cf7162fa5e476f2447441bbacd0ea948c4f8f1faf7f98732974e0e334af",
+      "jpg": "quality-hold-390-ar.jpg",
+      "jpgSha256": "af5409fd95563f3da63ee10d2847de5d3f03ef4fe2d0098aa5b84cb84f077954",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "fr",
+      "direction": "ltr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "capture": {
+        "width": 390,
+        "height": 2719,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-390-fr.png",
+      "originalSha256": "2132e33107d38c7ab78db120ebc13aaab7ef4507d47f0f0783cf23abf69e1de1",
+      "jpg": "quality-hold-390-fr.jpg",
+      "jpgSha256": "455565592dd929c7229ca455f32fdaecf94131dd1ae76067d5bbecfaebf89d9d",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "en",
+      "direction": "ltr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "capture": {
+        "width": 390,
+        "height": 2639,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-390-en.png",
+      "originalSha256": "3c7fdaea9caff4565a79bb62c4aed7fa303f09fa09d9b7dba11a2aa97fa3b727",
+      "jpg": "quality-hold-390-en.jpg",
+      "jpgSha256": "bcd74646c8dd93d421311de4a7d793947ecb16ad8adf87f28effab0c0c7838db",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "screen": "delivery-note-review",
+      "locale": "ar",
+      "direction": "rtl",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "capture": {
+        "width": 1024,
+        "height": 2964,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-1024-ar.png",
+      "originalSha256": "c9888ffebf8e72bd6896317ed1ad24c4007333a46181abf13ba89e6d7ca56989",
+      "jpg": "delivery-note-review-1024-ar.jpg",
+      "jpgSha256": "e1171a4b16c38fbbc8149e5886ac08a9c1ef293ac8366a94e538d4c48b3cefec",
+      "contactSheetRegion": {
+        "left": 48,
+        "top": 1333,
+        "width": 686,
+        "height": 403
+      }
+    },
+    {
+      "screen": "delivery-note-review",
+      "locale": "fr",
+      "direction": "ltr",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "capture": {
+        "width": 1024,
+        "height": 3042,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-1024-fr.png",
+      "originalSha256": "f1ad12b2c65d4a283cfdf027a37a6aadc69e853563384cba1cefa073ea7c6d4a",
+      "jpg": "delivery-note-review-1024-fr.jpg",
+      "jpgSha256": "aef7d21548e41bffdcace47868b527f5e9f2ee0ccde999a030e2a4094d9c70c0",
+      "contactSheetRegion": {
+        "left": 290,
+        "top": 1410,
+        "width": 686,
+        "height": 404
+      }
+    },
+    {
+      "screen": "delivery-note-review",
+      "locale": "en",
+      "direction": "ltr",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "capture": {
+        "width": 1024,
+        "height": 2990,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-1024-en.png",
+      "originalSha256": "ffb6adf4777f9e3abd632e6922cd1fb789980add60ab578f73eceb11c2dd786a",
+      "jpg": "delivery-note-review-1024-en.jpg",
+      "jpgSha256": "bea725f03e6c3bd3b5e42aaf6d6e856836afdbceddf7a9a3f42c4ed373c0bcb7",
+      "contactSheetRegion": {
+        "left": 290,
+        "top": 1359,
+        "width": 686,
+        "height": 404
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "ar",
+      "direction": "rtl",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "capture": {
+        "width": 1024,
+        "height": 2213,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-1024-ar.png",
+      "originalSha256": "f07831efdecca3d0cb200735330bc616e9ce45e1a6d407a63956ffd57f5cdca1",
+      "jpg": "quality-hold-1024-ar.jpg",
+      "jpgSha256": "5146d16f5e15a9430e3fbdef9434a8c29ee1db0f4f89d8f7227944b7669b729d",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 900
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "fr",
+      "direction": "ltr",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "capture": {
+        "width": 1024,
+        "height": 2289,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-1024-fr.png",
+      "originalSha256": "f9b4cf94bf57baae2d115f3779af79579668079ce740fad0861ca49f4e677298",
+      "jpg": "quality-hold-1024-fr.jpg",
+      "jpgSha256": "752b7cd34b0448c817c6de11c7b216ed93edd50f0b3e47cd2bb34b2a56589fb7",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 900
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "en",
+      "direction": "ltr",
+      "viewport": {
+        "width": 1024,
+        "height": 900
+      },
+      "capture": {
+        "width": 1024,
+        "height": 2238,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-1024-en.png",
+      "originalSha256": "4616679a59047bc80df37a4e112b99462e139c0be8283fbdbb6f8e3e680aa136",
+      "jpg": "quality-hold-1024-en.jpg",
+      "jpgSha256": "5edc9140e37a7998bf9c1c0d4790c079eb52b1a3d2f06816b9b98a318b98b1fd",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 1024,
+        "height": 900
+      }
+    },
+    {
+      "screen": "delivery-note-review",
+      "locale": "ar",
+      "direction": "rtl",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "capture": {
+        "width": 1440,
+        "height": 1869,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-1440-ar.png",
+      "originalSha256": "ca32a78d214b6dc527ce291c665236f9bacd987b55ef09685d541c239c9b2d7a",
+      "jpg": "delivery-note-review-1440-ar.jpg",
+      "jpgSha256": "7323ba354f69a2f1e08dd9211e24ddd66891d6782104e537b6e8fb2b32bb8143",
+      "contactSheetRegion": {
+        "left": 517,
+        "top": 1341,
+        "width": 620,
+        "height": 404
+      }
+    },
+    {
+      "screen": "delivery-note-review",
+      "locale": "fr",
+      "direction": "ltr",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "capture": {
+        "width": 1440,
+        "height": 1911,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-1440-fr.png",
+      "originalSha256": "e4044ef5f36ef85e65b983d081ee0831c1cf8e5067fd6d05c7c9b10998a3d571",
+      "jpg": "delivery-note-review-1440-fr.jpg",
+      "jpgSha256": "217b99113e6ae4e34a8a7085c12697560549d935ed38e25fef0acda003eb87f6",
+      "contactSheetRegion": {
+        "left": 303,
+        "top": 1382,
+        "width": 620,
+        "height": 405
+      }
+    },
+    {
+      "screen": "delivery-note-review",
+      "locale": "en",
+      "direction": "ltr",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "capture": {
+        "width": 1440,
+        "height": 1860,
+        "fullPage": true
+      },
+      "originalPng": "delivery-note-review-1440-en.png",
+      "originalSha256": "0684a0dfd09fbae1eb59080f9303336c0a9d9bc2eab40ba415fb25feec20fdc4",
+      "jpg": "delivery-note-review-1440-en.jpg",
+      "jpgSha256": "6585ebb8a26e28da7724310e1586ded31d653f617e7d5e08359777edcd30cfec",
+      "contactSheetRegion": {
+        "left": 303,
+        "top": 1331,
+        "width": 620,
+        "height": 405
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "ar",
+      "direction": "rtl",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "capture": {
+        "width": 1440,
+        "height": 1424,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-1440-ar.png",
+      "originalSha256": "9b432ae2cdbf06d8a1d61cd67a24867c938b84f55a57db76b9dce987fb20eb57",
+      "jpg": "quality-hold-1440-ar.jpg",
+      "jpgSha256": "3174b058e9cf314f9c10384e6499580dc29cc078a0aca4b3415bb4d06bd84307",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "fr",
+      "direction": "ltr",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "capture": {
+        "width": 1440,
+        "height": 1413,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-1440-fr.png",
+      "originalSha256": "0e3183c6b24f982e682e8195f8f4fa0e6ad561476debcc3bbc323501dcfd5c23",
+      "jpg": "quality-hold-1440-fr.jpg",
+      "jpgSha256": "c3479bbddbfc75cb04a5d4cd8bc78ae4fab7d9d460989b240b200e8cd09693b6",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "screen": "quality-hold",
+      "locale": "en",
+      "direction": "ltr",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "capture": {
+        "width": 1440,
+        "height": 1413,
+        "fullPage": true
+      },
+      "originalPng": "quality-hold-1440-en.png",
+      "originalSha256": "12bc2fdb3cf19cf89a16e3e7a787a0e0df6f73bf21d03dc01df456486642c288",
+      "jpg": "quality-hold-1440-en.jpg",
+      "jpgSha256": "b39a2aecc20e223b15ca5c4d60b44dc8ed494a8c0b2e9d6e92191abe79262cb6",
+      "contactSheetRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 1440,
+        "height": 900
+      }
+    }
+  ],
+  "gitSourceVerification": {
+    "trackedBlobsMatched": 184,
+    "paths": [
+      "apps",
+      "db",
+      "packages",
+      "scripts",
+      "tests"
+    ],
+    "lineEndings": "Git LF normalization where applicable"
+  }
+}

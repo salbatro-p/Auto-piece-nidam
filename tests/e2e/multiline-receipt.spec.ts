@@ -27,7 +27,13 @@ test('A trilingual delivery note preserves its shelves and lines through review 
   const a = await create('/products', { ...base, sku: skuA });
   const b = await create('/products', { ...base, sku: skuB });
   const shelf = await create('/bins', { warehouseId: warehouse.id, code: 'QA-' + ticket });
+  const supplier = await create('/suppliers', { name: 'Receipt test ' + ticket });
+  const order = await create('/purchases', {
+    warehouseId: warehouse.id, supplierId: supplier.id, reference: 'PO-' + ticket,
+    lines: [{ productId: a.id, quantity: 10, costMinor: 0 }, { productId: b.id, quantity: 3, costMinor: 0 }],
+  });
   await navigate(page, 'inventory');
+  await page.getByRole('combobox', { name: new RegExp(t('en','receiptPurchase')) }).selectOption(order.id);
   await page.getByTestId('receipt-reference').fill('BL-' + ticket);
   await page.getByTestId('receipt-add-line').click();
   async function selectProduct(identifier: string, sku: string, id: string) {
@@ -88,6 +94,9 @@ test('A trilingual delivery note preserves its shelves and lines through review 
   await page.getByTestId('receipt-submit').click();
   await expect(page.getByTestId('inventory-result')).toBeVisible();
   expect(writes).toBe(1);
+  const refreshedOrders = page.getByRole('combobox', { name: new RegExp(t('ar','receiptPurchase')) });
+  await expect(refreshedOrders).toBeVisible();
+  await expect(refreshedOrders.locator('option[value="' + order.id + '"]')).toHaveCount(0);
   const stock = async (id: string) => (await (await page.request.get('/api/products/' + id)).json()).stock
     .find((row: { warehouseId: string }) => row.warehouseId === warehouse.id);
   expect(await stock(a.id)).toMatchObject({ onHand: 10, quarantine: 0 });
