@@ -6,6 +6,7 @@ import { translate as t } from '../../packages/i18n/src/business';
 import { quantity } from '../../packages/i18n/src/index';
 
 test('A trilingual delivery note preserves its shelves and lines through review and a lost confirmation', async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
   const config = await page.request.get('/api/config');
   expect((await config.json()).demo).toBe(true);
   await login(page, 'owner');
@@ -48,29 +49,31 @@ test('A trilingual delivery note preserves its shelves and lines through review 
   await expect(review).toHaveCount(0);
   await page.getByTestId('receipt-quantity-2').fill('٣');
   await page.getByTestId('receipt-preview').click();
-  for (const [index, lang] of locales.entries()) {
-    await page.setViewportSize({ width: [390, 320, 1024][index]!, height: 844 });
-    await switchLanguage(page, lang);
-    await checkHeader(page);
-    await expect(page.getByTestId('receipt-quantity')).toHaveValue('2');
-    await expect(page.getByTestId('receipt-bin-2')).toHaveValue(shelf.id);
-    await expect(review.getByText(t(lang, 'receiptTotalPieces', { pieces: quantity(13, lang) }))).toBeVisible();
-    await expect(review.getByText(skuA, { exact: true })).toBeVisible();
-    await expect(review.getByText(skuB, { exact: true })).toBeVisible();
-    await expect(review).toContainText(t(lang, 'QUARANTINE'));
-    await expect(review).toContainText(shelf.code);
-    const fieldsFit = await page.getByTestId('receipt-line-2').evaluate(line => {
-      const outer = line.getBoundingClientRect();
-      return Array.from(line.querySelectorAll('select, input')).every(control => {
-        const rect = control.getBoundingClientRect();
-        return rect.width > 0 && rect.left >= outer.left - 1 && rect.right <= outer.right + 1;
+  for (const width of [320, 390, 1024, 1440]) {
+    await page.setViewportSize({width, height: width < 500 ? 844 : 900});
+    for (const lang of locales) {
+      await switchLanguage(page, lang);
+      await checkHeader(page);
+      await expect(page.getByTestId('receipt-quantity')).toHaveValue('2');
+      await expect(page.getByTestId('receipt-bin-2')).toHaveValue(shelf.id);
+      await expect(review.getByText(t(lang, 'receiptTotalPieces', { pieces: quantity(13, lang) }))).toBeVisible();
+      await expect(review.getByText(skuA, { exact: true })).toBeVisible();
+      await expect(review.getByText(skuB, { exact: true })).toBeVisible();
+      await expect(review).toContainText(t(lang, 'QUARANTINE'));
+      await expect(review).toContainText(shelf.code);
+      const fieldsFit = await page.getByTestId('receipt-line-2').evaluate(line => {
+        const outer = line.getBoundingClientRect();
+        return Array.from(line.querySelectorAll('select, input')).every(control => {
+          const rect = control.getBoundingClientRect();
+          return rect.width > 0 && rect.left >= outer.left - 1 && rect.right <= outer.right + 1;
+        });
       });
-    });
-    expect(fieldsFit).toBe(true);
-    const accessibility = await new AxeBuilder({ page }).include('.operation-panel')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-    expect(accessibility.violations.map(v => v.id)).toEqual([]);
-    await capture(page, 'delivery-note-review-' + lang, testInfo);
+      expect(fieldsFit).toBe(true);
+      const accessibility = await new AxeBuilder({ page }).include('.operation-panel')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      expect(accessibility.violations.map(v => v.id)).toEqual([]);
+      await capture(page, 'delivery-note-review-' + width + '-' + lang, testInfo);
+    }
   }
   let writes = 0;
   await page.route('**/api/inventory/receipts', async route => {

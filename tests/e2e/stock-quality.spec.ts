@@ -1,3 +1,4 @@
+import { capture } from './helpers';
 import {randomUUID} from 'node:crypto';
 import {expect,test} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -8,6 +9,7 @@ test('Stock quality keeps multilingual drafts, protects returns and posts decisi
   const config=await page.request.get('/api/config');
   expect(config.ok()).toBe(true);
   expect((await config.json()).demo).toBe(true);
+  test.setTimeout(180_000);
   await login(page,'owner');
   await switchLanguage(page,'en');
   const session=await currentSession(page);
@@ -38,15 +40,19 @@ test('Stock quality keeps multilingual drafts, protects returns and posts decisi
   const location=dialog.getByTestId('quality-bin'),amount=dialog.getByTestId('quality-quantity');
   const reason=dialog.getByTestId('quality-reason'),submit=dialog.getByTestId('quality-submit');
   await location.selectOption(bin.id);await amount.fill('4');await reason.fill('Inspect physical stock');
-  for(const lang of ['fr','ar','en'] as const){
-    await switchLanguage(page,lang);
-    await expect(dialog).toHaveAccessibleName(t(lang,'stockQuality'));
-    await expect(location).toHaveValue(bin.id);await expect(amount).toHaveValue('4');
-    await expect(reason).toHaveValue('Inspect physical stock');
-    await expect(submit).toHaveText(t(lang,'qualityHold'));
-    expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
-    const accessibility=await new AxeBuilder({page}).include('dialog[open]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
-    expect(accessibility.violations.map(v=>v.id)).toEqual([]);
+  for (const width of [320, 390, 1024, 1440]) {
+    await page.setViewportSize({width,height: width < 500 ? 844 : 900});
+    for(const lang of ['fr','ar','en'] as const){
+      await switchLanguage(page,lang);
+      await expect(dialog).toHaveAccessibleName(t(lang,'stockQuality'));
+      await expect(location).toHaveValue(bin.id);await expect(amount).toHaveValue('4');
+      await expect(reason).toHaveValue('Inspect physical stock');
+      await expect(submit).toHaveText(t(lang,'qualityHold'));
+      expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+      const accessibility=await new AxeBuilder({page}).include('dialog[open]').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+      expect(accessibility.violations.map(v=>v.id)).toEqual([]);
+      await capture(page, 'quality-hold-' + width + '-' + lang);
+    }
   }
   await submit.click();
   await expect(dialog.getByRole('alert')).toContainText(t('en','INSUFFICIENT_STOCK'));

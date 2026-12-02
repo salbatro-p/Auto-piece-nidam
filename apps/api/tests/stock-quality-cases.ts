@@ -51,12 +51,12 @@ export async function stockQualityCases<S extends {id:string}>(f:Fixture<S>) {
   assert.equal(recorded.reason,reason);assert.equal(recorded.binId,receiving);
 
   for (const ambiguous of [false,true]) {
-    const totalReturned=ambiguous?2:3;
+    const totalReturned=3;
     const {id:oldProduct}=await f.product(totalReturned), oldPair={productId:oldProduct,warehouseId};
     const oldSale=ok(await request(sales,'POST','/api/sales',{warehouseId,lines:[{productId:oldProduct,quantity:totalReturned}],locale:'fr'}));
     const returnId=randomUUID();
     const siblingId=randomUUID();
-    // Recreate the exact pre-017 write paths in the disposable DB, including the physical bin ledger.
+    // Exercise legacy rows without allocation records, including an ambiguous split and a documented sibling.
     await transaction(pool,async c=>{
       const actor:Actor={id:owner.id,org_id:ORG_ID,name:'QA',role:'owner',locale:'en',warehouse_ids:[],permissions:[]};
       await lockBalances(c,actor,[oldPair]);
@@ -69,22 +69,25 @@ export async function stockQualityCases<S extends {id:string}>(f:Fixture<S>) {
         const move=await document(c,actor,'BIN_TRANSFER',{...oldPair,reason});
         await postBinDeltas(c,actor,move,oldProduct,warehouseId,'BIN_TRANSFER_OUT',{binId:receiving,quarantine:-1});
         await postBinDeltas(c,actor,move,oldProduct,warehouseId,'BIN_TRANSFER_IN',{binId:shelf,quarantine:1});
-      }else{
-        await c.query('INSERT INTO returns(id,org_id,sale_id,product_id,warehouse_id,quantity,reason,actor_id) VALUES($1,$2,$3,$4,$5,1,$6,$7)',
-          [siblingId,ORG_ID,oldSale.id,oldProduct,warehouseId,reason,owner.id]);
-        const sibling=await document(c,actor,'RETURN_INTAKE',{returnId:siblingId,...oldPair});
-        await movement(c,actor,sibling,oldProduct,warehouseId,'RETURN_INTAKE','quality-fixture',{quarantine:1});
       }
+      await c.query('INSERT INTO returns(id,org_id,sale_id,product_id,warehouse_id,quantity,reason,actor_id) VALUES($1,$2,$3,$4,$5,1,$6,$7)',
+        [siblingId,ORG_ID,oldSale.id,oldProduct,warehouseId,reason,owner.id]);
+      const sibling=await document(c,actor,'RETURN_INTAKE',{returnId:siblingId,...oldPair});
+      await movement(c,actor,sibling,oldProduct,warehouseId,'RETURN_INTAKE','quality-fixture',{
+        quarantine:1,binId:ambiguous?shelf:receiving,
+      });
     });
     const path='/api/inventory/returns/'+returnId;
     if(ambiguous){
       assert.equal((await request(owner,'POST',path+'/inspect',{condition:'SELLABLE'})).json().code,'RETURN_LOCATION_REQUIRED');
       assert.equal((await request(owner,'POST',dispose,{...body,...oldPair,condition:'DAMAGED'})).json().code,'RETURN_LOCATION_REQUIRED');
-      const locations=[{binId:shelf,quantity:1},{binId:receiving,quantity:1}];
+      const locations=[{binId:shelf.toUpperCase(),quantity:1},{binId:receiving.toUpperCase(),quantity:1}];
       const confirmation={confirmed:true,locations,reason:'Physically counted at both bins'};
       assert.equal((await request(warehouse,'POST',path+'/locate',confirmation)).statusCode,403);
       assert.equal((await request(owner,'POST',path+'/locate',{...confirmation,confirmed:false})).statusCode,400);
       assert.equal((await request(owner,'POST',path+'/locate',{...confirmation,locations:locations.slice(0,1)})).json().code,'RETURN_LOCATION_QUANTITY');
+      // The shelf physically holds two units, but the sibling's immutable intake already accounts for one.
+      assert.equal((await bins(oldProduct)).find(b=>b.id===shelf).quarantine,2);
       assert.equal((await request(owner,'POST',path+'/locate',{...confirmation,locations:[{binId:shelf,quantity:2}]})).json().code,'QUARANTINE_RESERVED_FOR_RETURN');
       const locationKey=randomUUID();
       assert.equal(ok(await request(owner,'POST',path+'/locate',confirmation,locationKey)).id,
@@ -96,14 +99,14 @@ export async function stockQualityCases<S extends {id:string}>(f:Fixture<S>) {
       assert.equal((await request(owner,'POST','/api/inventory/returns/'+siblingId+'/locate',alternate)).json().code,'RETURN_LOCATION_CONFLICT');
     }
     ok(await request(owner,'POST',path+'/inspect',{condition:'SELLABLE'}));
+    // A fully attributed inspection must not erase the sibling's immutable evidence on a shared shelf.
+    ok(await request(owner,'POST','/api/inventory/returns/'+siblingId+'/inspect',{condition:'SELLABLE'}));
     if(!ambiguous){
-      // A fully attributed inspection must not erase the sibling's immutable evidence on the same shelf.
-      ok(await request(owner,'POST','/api/inventory/returns/'+siblingId+'/inspect',{condition:'SELLABLE'}));
       ok(await request(owner,'POST',dispose,{...oldPair,binId:shelf,quantity:1,reason,condition:'DAMAGED'}));
     }
     const balances=await bins(oldProduct);
     assert.equal(balances.find(b=>b.id===receiving).onHand,ambiguous?1:3);
-    assert.equal(balances.find(b=>b.id===shelf).onHand,ambiguous?1:0);
+    assert.equal(balances.find(b=>b.id===shelf).onHand,ambiguous?2:0);
     assert.equal(balances.reduce((s,b)=>s+b.quarantine,0),0);
   }
   for(const route of ['/api/bins/reconciliation','/api/inventory/reconciliation'])

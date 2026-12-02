@@ -6,7 +6,7 @@ import { document, DomainError, outbox, warehouseScope } from './db.js';
 import { lockBalances, movement, mutation } from './inventory.js';
 import { qualityState, requireFreeQuarantine, saveReturnLocations, validateReturnLocations } from './return-locations.js';
 
-const uuid = z.string().uuid();
+const uuid = z.string().uuid().toLowerCase();
 const quantity = z.number().int().positive().max(1_000_000);
 const reason = z.string().trim().min(3).max(300);
 const pair = z.object({productId:uuid,warehouseId:uuid}).strict();
