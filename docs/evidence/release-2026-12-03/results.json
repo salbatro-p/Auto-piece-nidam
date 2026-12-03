@@ -1,0 +1,2074 @@
+{
+  "date": "2026-12-03T09:46:17.992Z",
+  "sourceCommit": "6bbe6565cfdeddc64556ead09a82c28c39a7a4ce",
+  "sourceDirty": false,
+  "apk": {
+    "versionCode": 21,
+    "sha256": "c21f5a5fc3dee2c72a11f23fdbee4a5b93449720ecc7802e51ff8e2820f3e4c5",
+    "bytes": 403375,
+    "minSdk": 26,
+    "targetSdk": 34
+  },
+  "core": {
+    "tests": 74,
+    "passed": 74,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "startTime": "2026-12-03T09:30:55.911Z",
+    "duration": 698110.419,
+    "expected": 37,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0,
+    "tests": [
+      {
+        "title": "Older password-only loopback previews keep the demo notice during an upgrade",
+        "file": "assortment.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 1356,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Merchandise directory works before stock exists and carries a trilingual type into registration",
+        "file": "assortment.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 3476,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Counter lookup preserves the active part across layouts, languages and evidence sections",
+        "file": "atelier.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 29606,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "I18N-05 login header, RTL, keyboard and accessibility — phone",
+        "file": "business.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 2931,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "I18N-05 login header, RTL, keyboard and accessibility — tablet",
+        "file": "business.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 3441,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "I18N-01 tablet mid-sale language changes and transport response loss produce exactly one sale",
+        "file": "business.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 4070,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "I18N-01 tablet mid-sale language changes and truncated-json response loss produce exactly one sale",
+        "file": "business.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 3673,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "I18N-03 shared tablet isolates employee preferences and independent sessions",
+        "file": "business.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 3307,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "SEC-01 anonymous localized routes cannot expose Business data",
+        "file": "business.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 49,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "I18N-02 owner phone product image and carton receipt preserve drafts; screen matrix",
+        "file": "business.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 73678,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Offline and expired sessions preserve the sale draft through trilingual reauthentication",
+        "file": "business.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 2007,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Installed offline shell remains trilingual with no cached private records",
+        "file": "business.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 547,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Catalog switches between operational table and visual product cards without changing stock data",
+        "file": "catalog-visual.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 1846,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Counter staff can distinguish similar long references and read price and stock at every supported size and language",
+        "file": "counter-readability.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 23807,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Counter accepts consecutive scanner returns and resolves a lost reservation before another checkout action",
+        "file": "counter-recovery.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 1183,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Counter explains warehouse limits and preserves quotes and reserved sales",
+        "file": "counter-stock-limit.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 28028,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Official model-year snapshot and reviewed original category visuals work in AR, FR and EN",
+        "file": "global-catalog.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 36103,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Local preview uses password login and unlock in AR, FR and EN; standard mode keeps MFA visible",
+        "file": "login-policy.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 22276,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "IMG-06/08: staged upload resumes after response loss; gallery, rights and RTL work on phone/tablet",
+        "file": "media.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 40258,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "IMG-05/06: CSV plus ZIP preview and interrupted batch resume preserve exact mapping in every language",
+        "file": "media.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 23005,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Mobile sales navigation keeps the cart and focus through language changes and keyboard dismissal",
+        "file": "mobile-drawer.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 2983,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Owner drawer transfers to desktop navigation and yields to the session lock",
+        "file": "mobile-drawer.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 23685,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Session lock covers an open search, preserves its draft and restores focus after reauthentication",
+        "file": "mobile-drawer.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 1148,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "A trilingual delivery note preserves its shelves and lines through review and a lost confirmation",
+        "file": "multiline-receipt.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 38641,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Native foreground work preserves the session and genuine inactivity still locks it",
+        "file": "native-activity.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 30118,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Part identity panel copies exact SKU and OEM without changing records or misleading about photography",
+        "file": "part-reference.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 21562,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Original measured views require the exact reference, year, review and live vehicle evidence",
+        "file": "part-turntable.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 33983,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "BMW nominal drawing downloads only on its manufacturer reference in all three languages",
+        "file": "part-turntable.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 25641,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Premium automotive cockpit is usable, illustrated and responsive in AR FR EN",
+        "file": "premium-visual.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 30917,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Compact language control preserves accessibility, keyboard, RTL and usable header at 320 390 and 1280",
+        "file": "premium-visual.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 29474,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Owner may use compact operating view without losing search or priority actions",
+        "file": "premium-visual.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 28624,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Counter staff inspect dimensioned drawings in three languages without changing stock",
+        "file": "reference-studio.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 3585,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Counter range filters on a phone and stores only the actual oil label entered by the operator",
+        "file": "retail-counter.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 26846,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Stock quality keeps multilingual drafts, protects returns and posts decisions to the selected bin",
+        "file": "stock-quality.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 38741,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Command search, stock and shelf inspection, vehicle handoff and a two-action sale retain the cart",
+        "file": "workspace.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 23423,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Guided intake keeps draft fields and uploaded photo across languages, flags duplicate references and hands off a receipt",
+        "file": "workspace.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 28726,
+            "retry": 0
+          }
+        ]
+      },
+      {
+        "title": "Workspace searches and operational attention respect authentication and staff scope",
+        "file": "workspace.spec.ts",
+        "status": "expected",
+        "results": [
+          {
+            "status": "passed",
+            "duration": 575,
+            "retry": 0
+          }
+        ]
+      }
+    ]
+  },
+  "accessibility": [
+    {
+      "check": "axe-gallery-phone-ar.json",
+      "locale": null,
+      "viewport": null,
+      "violations": 0,
+      "incomplete": null,
+      "passes": 25
+    },
+    {
+      "check": "axe-gallery-phone-en.json",
+      "locale": null,
+      "viewport": null,
+      "violations": 0,
+      "incomplete": null,
+      "passes": 25
+    },
+    {
+      "check": "axe-gallery-phone-fr.json",
+      "locale": null,
+      "viewport": null,
+      "violations": 0,
+      "incomplete": null,
+      "passes": 25
+    },
+    {
+      "check": "axe-gallery-tablet-ar.json",
+      "locale": null,
+      "viewport": null,
+      "violations": 0,
+      "incomplete": null,
+      "passes": 25
+    },
+    {
+      "check": "axe-gallery-tablet-en.json",
+      "locale": null,
+      "viewport": null,
+      "violations": 0,
+      "incomplete": null,
+      "passes": 25
+    },
+    {
+      "check": "axe-gallery-tablet-fr.json",
+      "locale": null,
+      "viewport": null,
+      "violations": 0,
+      "incomplete": null,
+      "passes": 25
+    },
+    {
+      "check": "axe-owner-dashboard-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 21
+    },
+    {
+      "check": "axe-owner-dashboard-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 21
+    },
+    {
+      "check": "axe-phone-audit-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "check": "axe-phone-audit-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "check": "axe-phone-audit-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "check": "axe-phone-catalog-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 32
+    },
+    {
+      "check": "axe-phone-catalog-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 32
+    },
+    {
+      "check": "axe-phone-catalog-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 32
+    },
+    {
+      "check": "axe-phone-dashboard-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious"
+        },
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 23
+    },
+    {
+      "check": "axe-phone-dashboard-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious"
+        },
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 23
+    },
+    {
+      "check": "axe-phone-dashboard-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious"
+        },
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 23
+    },
+    {
+      "check": "axe-phone-imports-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        },
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "check": "axe-phone-imports-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "check": "axe-phone-imports-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "check": "axe-phone-inventory-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "check": "axe-phone-inventory-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "check": "axe-phone-inventory-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "check": "axe-phone-login-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 22
+    },
+    {
+      "check": "axe-phone-login-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 22
+    },
+    {
+      "check": "axe-phone-login-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 22
+    },
+    {
+      "check": "axe-phone-product-draft-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 22
+    },
+    {
+      "check": "axe-phone-product-draft-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 22
+    },
+    {
+      "check": "axe-phone-product-draft-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 22
+    },
+    {
+      "check": "axe-phone-purchases-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        },
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 25
+    },
+    {
+      "check": "axe-phone-purchases-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 25
+    },
+    {
+      "check": "axe-phone-purchases-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 25
+    },
+    {
+      "check": "axe-phone-receipt-draft-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "check": "axe-phone-receipt-draft-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "check": "axe-phone-receipt-draft-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "check": "axe-phone-suppliers-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 20
+    },
+    {
+      "check": "axe-phone-suppliers-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 20
+    },
+    {
+      "check": "axe-phone-suppliers-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 20
+    },
+    {
+      "check": "axe-phone-team-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "check": "axe-phone-team-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "check": "axe-phone-team-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "check": "axe-phone-vehicles-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "check": "axe-phone-vehicles-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "check": "axe-phone-vehicles-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical"
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "check": "axe-tablet-audit-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "check": "axe-tablet-audit-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 26
+    },
+    {
+      "check": "axe-tablet-audit-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 26
+    },
+    {
+      "check": "axe-tablet-catalog-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 32
+    },
+    {
+      "check": "axe-tablet-catalog-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 32
+    },
+    {
+      "check": "axe-tablet-catalog-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 32
+    },
+    {
+      "check": "axe-tablet-dashboard-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 21
+    },
+    {
+      "check": "axe-tablet-dashboard-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 21
+    },
+    {
+      "check": "axe-tablet-dashboard-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 21
+    },
+    {
+      "check": "axe-tablet-imports-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        },
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "check": "axe-tablet-imports-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "check": "axe-tablet-imports-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "check": "axe-tablet-inventory-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "check": "axe-tablet-inventory-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 29
+    },
+    {
+      "check": "axe-tablet-inventory-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 29
+    },
+    {
+      "check": "axe-tablet-login-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 23
+    },
+    {
+      "check": "axe-tablet-login-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 23
+    },
+    {
+      "check": "axe-tablet-login-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 23
+    },
+    {
+      "check": "axe-tablet-purchases-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        },
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 25
+    },
+    {
+      "check": "axe-tablet-purchases-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 25
+    },
+    {
+      "check": "axe-tablet-purchases-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "th-has-data-cells",
+          "impact": "serious"
+        }
+      ],
+      "passes": 25
+    },
+    {
+      "check": "axe-tablet-suppliers-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 21
+    },
+    {
+      "check": "axe-tablet-suppliers-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 21
+    },
+    {
+      "check": "axe-tablet-suppliers-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 21
+    },
+    {
+      "check": "axe-tablet-team-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "check": "axe-tablet-team-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 29
+    },
+    {
+      "check": "axe-tablet-team-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 29
+    },
+    {
+      "check": "axe-tablet-vehicles-ar.json",
+      "locale": "ar",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious"
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "check": "axe-tablet-vehicles-en.json",
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 29
+    },
+    {
+      "check": "axe-tablet-vehicles-fr.json",
+      "locale": "fr",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "violations": 0,
+      "incomplete": [],
+      "passes": 29
+    }
+  ],
+  "native": {
+    "checks": [
+      {
+        "gate": "interrupted download preserves active copy",
+        "pass": true
+      },
+      {
+        "gate": "abandoned download is removed without losing active copy",
+        "pass": true
+      },
+      {
+        "gate": "atomic replacement removes previous complete copy",
+        "pass": true
+      },
+      {
+        "gate": "10729th record searchable after complete pagination",
+        "pass": true
+      },
+      {
+        "gate": "full catalogue search under five seconds on test emulator",
+        "pass": true
+      },
+      {
+        "gate": "Arabic digit and French accent search",
+        "pass": true
+      },
+      {
+        "gate": "SQLite payload contains no plaintext references",
+        "pass": true
+      },
+      {
+        "gate": "snapshot AES key is nonexportable",
+        "pass": true
+      },
+      {
+        "gate": "authenticated encryption rejects row substitution",
+        "pass": true
+      },
+      {
+        "gate": "authenticated encryption rejects modified data",
+        "pass": true
+      },
+      {
+        "gate": "offline password correct and incorrect",
+        "pass": true
+      },
+      {
+        "gate": "independent salted password proofs",
+        "pass": true
+      },
+      {
+        "gate": "pinned Morocco clock September",
+        "pass": true
+      },
+      {
+        "gate": "pinned Morocco clock November",
+        "pass": true
+      },
+      {
+        "gate": "localized native text ar",
+        "pass": true
+      },
+      {
+        "gate": "localized native text fr",
+        "pass": true
+      },
+      {
+        "gate": "localized native text en",
+        "pass": true
+      },
+      {
+        "gate": "clear removes active copy and encrypted records",
+        "pass": true
+      }
+    ],
+    "records": 10729,
+    "searchMs": 3190
+  },
+  "network": {
+    "checks": [
+      {
+        "gate": "fixture network connected before download",
+        "pass": true
+      },
+      {
+        "gate": "real company HTTPS login without certificate bypass",
+        "pass": true
+      },
+      {
+        "gate": "real native paginated download completes",
+        "pass": true
+      },
+      {
+        "gate": "large company catalogue saved completely",
+        "pass": true
+      },
+      {
+        "gate": "all saved receipts downloaded",
+        "pass": true
+      },
+      {
+        "gate": "only authorized photographs saved",
+        "pass": true
+      },
+      {
+        "gate": "downloaded password proof works",
+        "pass": true
+      },
+      {
+        "gate": "Android has no active network",
+        "pass": true
+      },
+      {
+        "gate": "tap Offline",
+        "pass": true
+      },
+      {
+        "gate": "offline unlock input accepts company password",
+        "pass": true
+      },
+      {
+        "gate": "tap Open saved browsing",
+        "pass": true
+      },
+      {
+        "gate": "tap العربية",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets ar 320",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue ar 320",
+        "pass": true
+      },
+      {
+        "gate": "tap Français",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets fr 320",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue fr 320",
+        "pass": true
+      },
+      {
+        "gate": "tap English",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets en 320",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue en 320",
+        "pass": true
+      },
+      {
+        "gate": "tap العربية",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets ar 390",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue ar 390",
+        "pass": true
+      },
+      {
+        "gate": "tap Français",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets fr 390",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue fr 390",
+        "pass": true
+      },
+      {
+        "gate": "tap English",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets en 390",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue en 390",
+        "pass": true
+      },
+      {
+        "gate": "tap العربية",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets ar 768",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue ar 768",
+        "pass": true
+      },
+      {
+        "gate": "tap Français",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets fr 768",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue fr 768",
+        "pass": true
+      },
+      {
+        "gate": "tap English",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets en 768",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue en 768",
+        "pass": true
+      },
+      {
+        "gate": "tap العربية",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets ar 1280",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue ar 1280",
+        "pass": true
+      },
+      {
+        "gate": "tap Français",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets fr 1280",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue fr 1280",
+        "pass": true
+      },
+      {
+        "gate": "tap English",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets en 1280",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue en 1280",
+        "pass": true
+      },
+      {
+        "gate": "tap العربية",
+        "pass": true
+      },
+      {
+        "gate": "open saved product ar",
+        "pass": true
+      },
+      {
+        "gate": "tap إلغاء",
+        "pass": true
+      },
+      {
+        "gate": "tap الوصولات",
+        "pass": true
+      },
+      {
+        "gate": "open saved receipt ar",
+        "pass": true
+      },
+      {
+        "gate": "tap إلغاء",
+        "pass": true
+      },
+      {
+        "gate": "tap القطع",
+        "pass": true
+      },
+      {
+        "gate": "tap Français",
+        "pass": true
+      },
+      {
+        "gate": "open saved product fr",
+        "pass": true
+      },
+      {
+        "gate": "tap Annuler",
+        "pass": true
+      },
+      {
+        "gate": "tap Reçus",
+        "pass": true
+      },
+      {
+        "gate": "open saved receipt fr",
+        "pass": true
+      },
+      {
+        "gate": "tap Annuler",
+        "pass": true
+      },
+      {
+        "gate": "tap Pièces",
+        "pass": true
+      },
+      {
+        "gate": "tap English",
+        "pass": true
+      },
+      {
+        "gate": "open saved product en",
+        "pass": true
+      },
+      {
+        "gate": "tap Cancel",
+        "pass": true
+      },
+      {
+        "gate": "tap Receipts",
+        "pass": true
+      },
+      {
+        "gate": "open saved receipt en",
+        "pass": true
+      },
+      {
+        "gate": "tap Cancel",
+        "pass": true
+      },
+      {
+        "gate": "tap Parts",
+        "pass": true
+      },
+      {
+        "gate": "company network restored",
+        "pass": true
+      },
+      {
+        "gate": "tap Company",
+        "pass": true
+      },
+      {
+        "gate": "bundled complete Business interface reaches owner dashboard",
+        "pass": true
+      },
+      {
+        "gate": "offline language preference synchronizes for its authenticated user",
+        "pass": true
+      },
+      {
+        "gate": "cancellable reference search works in the installed Android WebView",
+        "pass": true
+      },
+      {
+        "gate": "tap Save",
+        "pass": true
+      },
+      {
+        "gate": "native export saves exact UTF-8 file bytes",
+        "pass": true
+      },
+      {
+        "gate": "native print targets an actual saved company receipt",
+        "pass": true
+      },
+      {
+        "gate": "Android printing opens without an external browser",
+        "pass": true
+      },
+      {
+        "gate": "save receipt PDF",
+        "pass": true
+      },
+      {
+        "gate": "choose receipt PDF filename",
+        "pass": true
+      },
+      {
+        "gate": "tap Save",
+        "pass": true
+      },
+      {
+        "gate": "saved receipt PDF contains rendered text instead of a blank workspace",
+        "pass": true
+      },
+      {
+        "gate": "confirmed logout immediately revokes cached access",
+        "pass": true
+      },
+      {
+        "gate": "revoked records cannot reopen while deletion is pending",
+        "pass": true
+      },
+      {
+        "gate": "logout erases encrypted company snapshot",
+        "pass": true
+      },
+      {
+        "gate": "company login remains password-only in the APK",
+        "pass": true
+      }
+    ],
+    "mode": "full",
+    "durationMs": 293791,
+    "syncMs": 230167,
+    "products": 10730,
+    "photos": 1
+  },
+  "fixture": "Synthetic company only; not real opening inventory. Android 14 emulator / WebView 113. No physical device certification."
+}

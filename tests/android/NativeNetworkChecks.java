@@ -53,7 +53,7 @@ public final class NativeNetworkChecks extends Instrumentation {
     private AccessibilityNodeInfo findId(String id)throws Exception{
         for(int retry=0;retry<80;retry++){
             AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
-            if(root!=null)for(AccessibilityNodeInfo node:root.findAccessibilityNodeInfosByViewId(id))if(node.isVisibleToUser())return node;
+            if(root!=null)for(AccessibilityNodeInfo node:root.findAccessibilityNodeInfosByViewId(id))if(node.isVisibleToUser()&&node.isEnabled())return node;
             Thread.sleep(150);
         }
         throw new AssertionError("Native control ID unavailable: "+id);
@@ -224,9 +224,12 @@ public final class NativeNetworkChecks extends Instrumentation {
                 AccessibilityNodeInfo pdf=find("Save as PDF",null);while(pdf!=null&&!pdf.isClickable())pdf=pdf.getParent();
                 if(pdf==null||!pdf.performAction(AccessibilityNodeInfo.ACTION_CLICK))throw new AssertionError("PDF destination unavailable");
             }
-            find("Save as PDF",null);screenshot("android-print");
+            find("Save as PDF",null);
+            // The spooler exposes its button before PDF layout completes. Wait for an enabled action.
+            AccessibilityNodeInfo printButton=findId("com.android.printspooler:id/print_button");
+            screenshot("android-print");
             check("Android printing opens without an external browser",true);
-            check("save receipt PDF",findId("com.android.printspooler:id/print_button").performAction(AccessibilityNodeInfo.ACTION_CLICK));
+            check("save receipt PDF",printButton.performAction(AccessibilityNodeInfo.ACTION_CLICK));
             AccessibilityNodeInfo filename=find("AutoParts","android.widget.EditText");
             String pdfName="receipt-verification-"+System.currentTimeMillis()+".pdf";
             Bundle pdfText=new Bundle();pdfText.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,pdfName);
