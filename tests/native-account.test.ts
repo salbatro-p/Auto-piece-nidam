@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { api, ApiError, lockNativeCopy } from '../apps/business/src/api.js';
+import { api, ApiError, lockNativeCopy, nativeLocale, nativePendingLocale, acknowledgeNativeLocale } from '../apps/business/src/api.js';
 
 test('Android copies survive network failures and require confirmed logout or session rejection to clear', async () => {
   const previousWindow = globalThis.window, previousFetch = globalThis.fetch;
@@ -22,5 +22,13 @@ test('Android copies survive network failures and require confirmed logout or se
     assert.equal(cleared, 2, 'confirmed logout clears the native copy');
     globalThis.window = { dispatchEvent: () => true } as unknown as Window & typeof globalThis;
     await assert.doesNotReject(api('/me'), 'ordinary browsers need no native bridge');
+    assert.equal(nativeLocale(), null);
+    const acknowledgements: string[][]=[];
+    globalThis.window = { AutoPartsNative: {getLanguage:()=> 'fr',getPendingLanguage:(id:string)=>id==='saved-user'?'ar':'invalid',localeSaved:(id:string,locale:string)=>acknowledgements.push([id,locale])} } as unknown as Window & typeof globalThis;
+    assert.equal(nativeLocale(),'fr');
+    assert.equal(nativePendingLocale('saved-user'),'ar');
+    assert.equal(nativePendingLocale('other-user'),null);
+    acknowledgeNativeLocale('saved-user','ar');
+    assert.deepEqual(acknowledgements,[['saved-user','ar']]);
   } finally { globalThis.fetch = previousFetch; globalThis.window = previousWindow; }
 });

@@ -46,6 +46,9 @@ final class OfflineScreen extends LinearLayout {
     private int limit = 100;
     private Runnable pending;
     private AlertDialog detailDialog;
+    private List<JSONObject> lastRows;
+    private String lastGeneration, lastKind, lastQuery;
+    private int lastLimit;
 
     OfflineScreen(MainActivity host) {
         super(host);
@@ -90,6 +93,7 @@ final class OfflineScreen extends LinearLayout {
         addView(scroll, new LinearLayout.LayoutParams(-1, -1));
         JSONObject metadata = host.snapshots().metadata();
         content.addView(label(metadata == null ? word("offline") : metadata.optString("company"), 24, true));
+        if (metadata != null && metadata.optBoolean("demo")) content.addView(label(word("demoNotice"),16,true));
         if (metadata != null) {
             content.addView(label(word("saved") + " · " + date(metadata.optString("savedAt")), 14, true));
             content.addView(label(word("savedHint"), 15, false));
@@ -135,6 +139,12 @@ final class OfflineScreen extends LinearLayout {
         final int current = revision.incrementAndGet();
         final String category = kind, text = query, language = host.language();
         final int amount = limit;
+        final String generation = host.snapshots().generation();
+        if (lastRows != null && generation.equals(lastGeneration) && category.equals(lastKind) && text.equals(lastQuery) && amount == lastLimit) {
+            render(lastRows,category,amount,false);
+            return;
+        }
+        count.setText(word("loading")); rows.setVisibility(View.INVISIBLE);
         queries.execute(() -> {
             List<JSONObject> result = new ArrayList<>();
             boolean readFailed = false;
@@ -151,15 +161,19 @@ final class OfflineScreen extends LinearLayout {
             final boolean failed = readFailed;
             ui.post(() -> {
                 if (revision.get() != current || !language.equals(host.language())) return;
-                rows.removeAllViews();
-                count.setText(word(category) + " · " + number(selected.size()));
-                if (category.equals("types")) rows.addView(label(word("typeHint"), 15, false));
-                if (failed) rows.addView(label(word("savedUnavailable"),16,false));
-                else if (selected.isEmpty()) rows.addView(label(word("noResults"), 16, false));
-                for (JSONObject item : selected) rows.addView(card(item, category));
-                if (selected.size() == amount) rows.addView(host.button(word("more"), v -> { limit += 100; update(); }));
+                if (!failed) {lastRows=selected;lastGeneration=generation;lastKind=category;lastQuery=text;lastLimit=amount;}
+                render(selected,category,amount,failed);
             });
         });
+    }
+    private void render(List<JSONObject> selected,String category,int amount,boolean failed) {
+        rows.removeAllViews(); rows.setVisibility(View.VISIBLE);
+        count.setText(word(category) + " · " + number(selected.size()));
+        if (category.equals("types")) rows.addView(label(word("typeHint"),15,false));
+        if (failed) rows.addView(label(word("savedUnavailable"),16,false));
+        else if (selected.isEmpty()) rows.addView(label(word("noResults"),16,false));
+        for (JSONObject item : selected) rows.addView(card(item,category));
+        if (selected.size() == amount) rows.addView(host.button(word("more"),v -> {limit+=100;update();}));
     }
     private String name(JSONObject item) {
         JSONObject names = item.optJSONObject("names");
@@ -292,6 +306,8 @@ final class OfflineScreen extends LinearLayout {
         }
     }
     private void receiptDetails(LinearLayout content, JSONObject item) {
+        JSONObject metadata=host.snapshots().metadata();
+        if (metadata != null && metadata.optBoolean("demo")) content.addView(label(word("demoNotice"),16,true));
         content.addView(label(item.optString("companyName"), 21, true));
         content.addView(reference(item.optString("id")));
         content.addView(label(date(item.optString("createdAt")), 16, false));
@@ -316,6 +332,7 @@ final class OfflineScreen extends LinearLayout {
     }
     void close() {
         hideDetails();
+        lastRows = null;
         revision.incrementAndGet();
         if (pending != null) ui.removeCallbacks(pending);
         queries.shutdownNow();

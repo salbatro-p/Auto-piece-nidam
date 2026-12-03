@@ -72,6 +72,27 @@ public final class MainActivity extends Activity {
     private byte[] pendingExport;
     private int pendingExportEpoch;
     private static final int EXPORT_LIMIT = 8 * 1024 * 1024;
+    private long lastInteraction, lastWebActivity;
+    private boolean foreground;
+    private final Runnable idleCheck = new Runnable() {
+        @Override public void run() {
+            if (!foreground) return;
+            if (!syncing && offline != null && offline.getVisibility() == View.VISIBLE && !passwordPromptOpen
+                && android.os.SystemClock.elapsedRealtime() - lastInteraction > 180000) {
+                offline.hideDetails(); offline.setVisibility(View.GONE);
+                offlineUnlockedAt = 0; offlineUnlockedGeneration = ""; openOffline();
+            }
+            ui.postDelayed(this,10000);
+        }
+    };
+    private void recordActivity() {
+        lastInteraction = android.os.SystemClock.elapsedRealtime();
+        if (foreground && lastInteraction - lastWebActivity > 1000 && web != null && trusted(web.getUrl())) {
+            lastWebActivity = lastInteraction;
+            web.evaluateJavascript("window.dispatchEvent(new Event('autoparts-native-activity'))",null);
+        }
+    }
+    @Override public void onUserInteraction() { super.onUserInteraction(); recordActivity(); }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -176,6 +197,10 @@ public final class MainActivity extends Activity {
         if (!value.equals("ar") && !value.equals("fr") && !value.equals("en")) return;
         language = value;
         preferences.edit().putString("language", value).apply();
+        if (offline != null) {
+            JSONObject saved = snapshots.metadata();
+            if (saved != null) preferences.edit().putString("pendingLocaleUser", saved.optString("userId")).putString("pendingLocale", value).apply();
+        }
         drawToolbar();
         if (trusted(web.getUrl())) {
             web.evaluateJavascript("(function(){var p=document.querySelector('[data-testid=language-picker]');"
@@ -340,12 +365,22 @@ public final class MainActivity extends Activity {
         } catch (java.io.IOException missing) { return null; }
     }
     private final class NativeActions {
+        @JavascriptInterface public String getLanguage() { return preferences.getString("language", ""); }
+        @JavascriptInterface public String getPendingLanguage(String userId) {
+            return userId != null && userId.equals(preferences.getString("pendingLocaleUser", "")) ? preferences.getString("pendingLocale", "") : "";
+        }
+        @JavascriptInterface public void localeSaved(String userId, String locale) {
+            ui.post(() -> {
+                if (userId != null && locale != null && trusted(web.getUrl()) && userId.equals(preferences.getString("pendingLocaleUser", "")) && locale.equals(preferences.getString("pendingLocale", "")))
+                    preferences.edit().remove("pendingLocaleUser").remove("pendingLocale").apply();
+            });
+        }
         @JavascriptInterface public void networkUnavailable() {
             ui.post(() -> {
                 if (!trusted(web.getUrl())) return;
                 connectionFailed = true;
                 connectionMessage("network");
-                if (offline == null && snapshots.metadata() != null && !passwordPromptOpen) openOffline();
+                if (offline == null && !passwordPromptOpen) openOffline();
             });
         }
         @JavascriptInterface public void connected() {
@@ -550,9 +585,10 @@ public final class MainActivity extends Activity {
         form.addView(languages);
         form.addView(input);
         AlertDialog box = new AlertDialog.Builder(this).setTitle(word(purpose)).setView(form)
-            .setNegativeButton(word("cancel"), null).setPositiveButton(word(purpose), null).create();
+            .setNegativeButton(word("cancel"), (dialog,which) -> { if (purpose.equals("unlock")) closeOfflineView(); }).setPositiveButton(word(purpose), null).create();
         displayed[0] = box;
         box.setOnDismissListener(dialog -> passwordPromptOpen = false);
+        box.setOnCancelListener(dialog -> { if (purpose.equals("unlock")) closeOfflineView(); });
         box.setOnShowListener(dialog -> box.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             if (input.length() == 0) { input.setError(word("password")); return; }
             char[] password = new char[input.length()];
@@ -573,6 +609,7 @@ public final class MainActivity extends Activity {
             @Override public void progress(String kind, int count, int total) {
                 ui.post(() -> {
                     if (epoch.get() == current) {
+                        recordActivity();
                         progressKind = kind; progressCount = count; progressTotal = total; updateStatus();
                     }
                 });
@@ -636,6 +673,7 @@ public final class MainActivity extends Activity {
                     }
                     preferences.edit().remove("offlineAttempts").remove("offlineBlocked").apply();
                     offlineUnlockedAt = android.os.SystemClock.elapsedRealtime();
+                    recordActivity();
                     offlineUnlockedGeneration = snapshots.generation();
                     revealOffline();
                 });
@@ -655,10 +693,13 @@ public final class MainActivity extends Activity {
         body.addView(offline, new FrameLayout.LayoutParams(-1, -1));
     }
     void showOnline() {
+        closeOfflineView();
+        if ((web.getUrl() == null || connectionFailed) && validOrigin(origin)) web.loadUrl(origin + "/");
+    }
+    private void closeOfflineView() {
         if (offline != null) { body.removeView(offline); offline.close(); offline = null; }
         web.setVisibility(View.VISIBLE);
         if (statusKey != null) { updateStatus(); progress.setVisibility(View.VISIBLE); }
-        if ((web.getUrl() == null || connectionFailed) && validOrigin(origin)) web.loadUrl(origin + "/");
     }
     @Override public void onBackPressed() {
         if (offline != null) { showOnline(); return; }
@@ -705,6 +746,7 @@ public final class MainActivity extends Activity {
         }
     }
     @Override protected void onPause() {
+        foreground = false; ui.removeCallbacks(idleCheck);
         offlineUnlockedAt = 0;
         if (offline != null) offline.setVisibility(View.GONE);
         if (offline != null) offline.hideDetails();
@@ -713,9 +755,11 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
+        foreground = true; recordActivity(); ui.removeCallbacks(idleCheck); ui.postDelayed(idleCheck,10000);
         if (offline != null) ui.post(this::openOffline);
     }
     @Override protected void onDestroy() {
+        foreground = false; ui.removeCallbacks(idleCheck);
         epoch.incrementAndGet();
         downloads.shutdownNow();
         credentials.shutdownNow();

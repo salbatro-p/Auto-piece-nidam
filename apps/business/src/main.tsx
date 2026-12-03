@@ -22,7 +22,7 @@ import {
 import { LanguageSwitcher } from '../../../packages/i18n/src/LanguageSwitcher';
 import { direction, resolveLocale, type Locale } from '../../../packages/i18n/src/index';
 import { translate, messageKey, type MessageKey } from '../../../packages/i18n/src/business';
-import { api, ApiError, setCsrf, lockNativeCopy } from './api';
+import { api, ApiError, setCsrf, lockNativeCopy, nativeLocale, nativePendingLocale, acknowledgeNativeLocale } from './api';
 import { AppContext } from './context';
 import { ErrorBanner, Field, Modal } from './components';
 import type { Product, User, Warehouse } from './types';
@@ -64,7 +64,7 @@ const navItems: { id: Page; icon: typeof Gauge; permission?: string; group: type
   ];
 const visitor: User = { id: '', name: '', email: '', role: '', locale: 'fr', permissions: [] };
 function App() {
-  const [locale, setLocale] = useState<Locale>(() => resolveLocale(null, navigator.language));
+  const [locale, setLocale] = useState<Locale>(() => resolveLocale(nativeLocale(), navigator.language));
   const [user, setUser] = useState<User | null>(null),
     [demoLogin, setDemoLogin] = useState(false),
     [passwordOnlyLogin, setPasswordOnlyLogin] = useState(false),
@@ -180,9 +180,11 @@ function App() {
         if (session) {
           setUser({...session.user, demo: session.user.demo ?? demo});
           setCsrf(session.csrfToken);
-          setLocale(session.user.locale);
+          const pending = nativePendingLocale(session.user.id);
+          setLocale(pending ?? session.user.locale);
+          if (pending) saveLocale(pending,session.user.id);
         } else if (!localeChosen.current)
-          setLocale(resolveLocale(null, navigator.language, config.defaultLocale));
+          setLocale(resolveLocale(nativeLocale(), navigator.language, config.defaultLocale));
       })
       .finally(() => setStarting(false));
     const on = () => setOnline(true),
@@ -217,7 +219,7 @@ function App() {
     const active = () => {
       lastActivity.current = Date.now();
     };
-    const events = ['pointerdown', 'keydown', 'touchstart'];
+    const events = ['pointerdown', 'keydown', 'touchstart', 'autoparts-native-activity'];
     events.forEach((event) => window.addEventListener(event, active, { passive: true }));
     const timer = setInterval(() => {
       if (Date.now() - lastActivity.current > 180000) lock();
@@ -227,10 +229,11 @@ function App() {
       clearInterval(timer);
     };
   }, [user?.id, locked, lock]);
-  function saveLocale(next: Locale) {
+  function saveLocale(next: Locale, userId = user?.id) {
     localeSave.current = localeSave.current.then(async () => {
       try {
         await api('/me/locale', { method:'PATCH', body:{locale:next} });
+        if (userId) acknowledgeNativeLocale(userId,next);
       } catch (err) {
         setError(err);
       }
@@ -269,13 +272,15 @@ function App() {
     setCategoryEntry(undefined);
     setCoverageEntry(undefined);
     setSupplierEntry(undefined);
-    setLocale(resolveLocale(null, navigator.language));
+    setLocale(resolveLocale(nativeLocale(), navigator.language));
     setError(undefined);
   }
   function loginSuccess(session: { user: User; csrfToken: string }) {
     setUser({...session.user, demo: session.user.demo ?? demoLogin});
     setCsrf(session.csrfToken);
-    setLocale(session.user.locale);
+    const pending = nativePendingLocale(session.user.id);
+    setLocale(pending ?? session.user.locale);
+    if (pending) saveLocale(pending,session.user.id);
     setLocked(false);
     setError(undefined);
     setPage(session.user.role === 'sales' ? 'pos' : session.user.role === 'warehouse' ? 'inventory' : 'dashboard');

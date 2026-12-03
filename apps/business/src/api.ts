@@ -1,6 +1,12 @@
 let csrfToken = '';
-type NativeAccountActions = { signedOut?: () => void; locked?: () => void; networkUnavailable?: () => void; connected?: () => void };
-function nativeAccount(action: keyof NativeAccountActions) {
+type NativeAccountActions = { signedOut?: () => void; locked?: () => void; networkUnavailable?: () => void; connected?: () => void;
+  getLanguage?: () => string; getPendingLanguage?: (userId: string) => string; localeSaved?: (userId: string, locale: string) => void };
+function nativeBridge() { return (window as Window & { AutoPartsNative?: NativeAccountActions }).AutoPartsNative; }
+function validLocale(value: unknown): 'ar' | 'fr' | 'en' | null { return value === 'ar' || value === 'fr' || value === 'en' ? value : null; }
+export function nativeLocale() { return validLocale(nativeBridge()?.getLanguage?.()); }
+export function nativePendingLocale(userId: string) { return validLocale(nativeBridge()?.getPendingLanguage?.(userId)); }
+export function acknowledgeNativeLocale(userId: string, locale: string) { nativeBridge()?.localeSaved?.(userId, locale); }
+function nativeAccount(action: 'signedOut' | 'locked' | 'networkUnavailable' | 'connected') {
   const bridge = (window as Window & { AutoPartsNative?: NativeAccountActions }).AutoPartsNative;
   bridge?.[action]?.();
 }

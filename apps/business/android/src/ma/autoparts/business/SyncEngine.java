@@ -210,6 +210,7 @@ final class SyncEngine {
                 listener.invalidated();
             }
             metadata = new JSONObject().put("origin", origin).put("userId", profile.getString("id"))
+                .put("demo",profile.optBoolean("demo"))
                 .put("company", profile.getString("companyName")).put("permissions", profile.getJSONArray("permissions").toString())
                 .put("warehouseIds", profile.getJSONArray("warehouseIds").toString());
             metadata.put("offlinePassword",OfflinePassword.create(password));

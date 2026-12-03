@@ -8,6 +8,7 @@ final class Words {
     private static final Map<String, String[]> TEXT = new HashMap<>();
     static {
         put("app", "AutoParts Business", "AutoParts Business", "AutoParts Business");
+        put("demoNotice", "Demonstration data — not company stock", "Données de démonstration — pas le stock de l’entreprise", "بيانات تجريبية — ماشي مخزون الشركة");
         put("connect", "Connect to company", "Ouvrir l’entreprise", "فتح الشركة");
         put("server", "Company HTTPS address", "Adresse HTTPS de l’entreprise", "عنوان HTTPS ديال الشركة");
         put("connectionHint", "Connect to the shop’s Wi-Fi or its private network. You can open your downloaded catalogue without a connection.",
@@ -50,6 +51,7 @@ final class Words {
         put("overview", "Overview", "Vue d’ensemble", "نظرة عامة");
         put("search", "Search reference, brand or name", "Référence, marque ou nom", "قلّب بالمرجع أو الماركة أو الاسم");
         put("matches", "Results", "Résultats", "النتائج");
+        put("loading", "Reading saved records…", "Lecture des données enregistrées…", "كنقراو البيانات المحفوظة…");
         put("more", "Show more", "Afficher plus", "إظهار المزيد");
         put("noResults", "No matching saved records.", "Aucun résultat enregistré.", "ما كاين حتى سجل محفوظ مطابق.");
         put("savedUnavailable", "Saved records could not be read. Connect to the company and download a new copy.", "Lecture impossible. Connectez-vous à l’entreprise et téléchargez une nouvelle copie.", "ما قدرناش نقراو البيانات المحفوظة. اتّصل بالشركة وحمّل نسخة جديدة.");
