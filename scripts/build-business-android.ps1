@@ -91,10 +91,14 @@ try{
   Confirm-Tool 'Compile Android bytecode'
   & (Join-Path $tools 'aapt2.exe') compile --dir (Join-Path $output 'res') -o (Join-Path $output 'resources.zip')
   Confirm-Tool 'Compile Android resources'
-  & (Join-Path $tools 'aapt2.exe') link -I $androidJar --manifest (Join-Path $output 'AndroidManifest.xml') -A (Join-Path $output 'assets') -o (Join-Path $output 'unsigned.apk') (Join-Path $output 'resources.zip')
+  & (Join-Path $tools 'aapt2.exe') link -I $androidJar --manifest (Join-Path $output 'AndroidManifest.xml') -o (Join-Path $output 'unsigned.apk') (Join-Path $output 'resources.zip')
   Confirm-Tool 'Package Android application'
-  & $jar uf (Join-Path $output 'unsigned.apk') -C (Join-Path $output 'dex') classes.dex
-  Confirm-Tool 'Add Android bytecode'
+  # JAR writes portable ZIP separators. This aapt2 Windows version emitted backslashes
+  # for nested -A entries, which AssetManager could not read on Android.
+  & $jar uf (Join-Path $output 'unsigned.apk') -C (Join-Path $output 'dex') classes.dex -C $output assets
+  Confirm-Tool 'Add Android bytecode and portable assets'
+  & node --import=tsx scripts/verify-business-android-assets.ts (Join-Path $output 'unsigned.apk') (Join-Path $output 'asset-verification.json')
+  Confirm-Tool 'Verify Android-readable Business assets'
   & (Join-Path $tools 'zipalign.exe') -p -f 4 (Join-Path $output 'unsigned.apk') (Join-Path $output 'aligned.apk')
   Confirm-Tool 'Align Android package'
   $apk=Join-Path $output 'AutoParts-Business.apk'
