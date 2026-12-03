@@ -19,7 +19,7 @@ if($Action -eq 'Configure') {
   if($PSCmdlet.ShouldProcess($company,'Create private backup policy without registering a task')) {
     # Capture only the exit code; preserve the JSON output as output, not as an exit value.
     Push-Location $root
-    try { & $node --import=tsx $worker configure $company $ArchiveDirectory $Certificate $PostgresBin $OpenSsl $IntervalMinutes $StaleMinutes $Language; exit $LASTEXITCODE }
+    try { & $node --import=tsx $worker configure $company $ArchiveDirectory $Certificate $PostgresBin $OpenSsl $IntervalMinutes $StaleMinutes $Language (Join-Path $PSHOME 'pwsh.exe'); exit $LASTEXITCODE }
     finally { Pop-Location }
   }
   return

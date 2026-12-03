@@ -5,7 +5,7 @@ import { join, resolve, relative } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import {
-  configureProtection, protectionStatus, runProtection, clearProtectionLock, safeLocalPath,
+  configureProtection, loadProtection, protectionStatus, runProtection, clearProtectionLock, safeLocalPath,
   protectionMessage, type ProtectionPolicy, type ProtectionDependencies,
 } from '../scripts/company-protection.js';
 
@@ -83,6 +83,23 @@ test('malformed private protection state never exposes parser contents through a
       assert.doesNotMatch(String(error.stack) + JSON.stringify(error), /DO_NOT_LOG_PRIVATE_STATE/);
       return true;
     });
+  } finally { await f.cleanup(); }
+});
+
+test('scheduled backup policy pins a validated PowerShell executable without requiring an interactive PATH', async () => {
+  const f = await fixture();
+  try {
+    const policyPath = join(f.company, 'protection/policy.json');
+    const executable = join(f.root, 'pwsh.exe');
+    await writeFile(executable, 'FIXTURE_BINARY_NOT_EXECUTED');
+    await writeFile(policyPath, JSON.stringify({ ...f.policy, powershell: executable }));
+    assert.equal((await loadProtection(f.company)).powershell, executable);
+    await writeFile(policyPath, JSON.stringify({ ...f.policy, powershell: 'pwsh.exe' }));
+    await assert.rejects(loadProtection(f.company), /LOCAL_PATH_REQUIRED/);
+    await writeFile(policyPath, JSON.stringify({ ...f.policy, powershell: f.root }));
+    await assert.rejects(loadProtection(f.company), /POWERSHELL_EXECUTABLE_REQUIRED/);
+    await writeFile(policyPath, JSON.stringify(f.policy));
+    assert.equal((await loadProtection(f.company)).powershell, undefined, 'existing policies remain readable');
   } finally { await f.cleanup(); }
 });
 

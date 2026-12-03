@@ -33,6 +33,8 @@ The import is the actual backend staging/validation/worker path, not a claim of 
 
 ## Source and operational checks
 
+Additional operational finding: the actual scheduled task returned backup failure although the same worker succeeded in the interactive shell. A separate scheduled diagnostic, logging only tool availability, confirmed `pwsh` returned ENOENT while PostgreSQL, tar and OpenSSL were available. PowerShell existed only in the interactive application's runtime path. The fix adds a validated optional absolute `powershell` policy path; new Configure captures it, and recovery accepts `POWERSHELL_BIN`. Existing policies remain readable. Targeted Windows protection tests passed 8/8, including path validation and compatibility. Actual scheduled execution with the pinned path and its isolated restore must be verified after applying the tested source/configuration; successful manual execution alone does not close this finding.
+
 The previously missing lint command now checks the source using pinned ESLint dependencies. Existing locked dependency versions were preserved. Lint complements strict TypeScript and executable tests; it is not a formatting policy or complete dead-code analysis. CI runs it before typechecking.
 
 The correctness review moved the generated recovery staging-directory boundary check before its task executes, preserved deliberate redaction of private parser errors, and added a regression proving malformed private protection state cannot expose parser contents through an error cause. No company account, MFA default, database or stock behavior was replaced.

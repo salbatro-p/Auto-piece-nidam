@@ -11,6 +11,7 @@ const [action,...args]=process.argv.slice(2);
 const win=process.platform==='win32';
 if(!win)throw Error('This command targets Windows. See SHOP_NETWORK_HANDOFF.md for Linux.');
 const ssl=process.env.OPENSSL_BIN || 'openssl.exe';
+const powershell=process.env.POWERSHELL_BIN || 'pwsh';
 const androidFiles=['android-ca.crt','android-ca.key','gateway.crt','gateway.key','android-release.p12'];
 const androidRecovery=fileURLToPath(new URL('./android-recovery.ps1',import.meta.url));
 function run(bin,argv,env=process.env,interactive=false){
@@ -53,7 +54,7 @@ if(action==='backup' && args.length===3){
    if(!androidPresent.every(Boolean))throw Error('Incomplete Android key material cannot be backed up');
    for(const name of androidFiles)await copyFile(join(privateDir,name),join(payload,name));
    try{await copyFile(join(privateDir,'android.json'),join(payload,'android.json'));}catch(e){if(e.code!=='ENOENT')throw e;}
-   run('pwsh',['-NoProfile','-File',androidRecovery,'-Action','Export','-Directory',privateDir,'-Payload',join(payload,'android-recovery.json')]);
+   run(powershell,['-NoProfile','-File',androidRecovery,'-Action','Export','-Directory',privateDir,'-Payload',join(payload,'android-recovery.json')]);
   }
   await mkdir(join(payload,'media'));
   for(const e of await readdir(media,{withFileTypes:true})){
@@ -103,7 +104,7 @@ if(action==='backup' && args.length===3){
     if(!androidFiles.every(name=>expected[name]))throw Error('Incomplete Android recovery material');
     for(const name of androidFiles)await copyFile(join(payload,name),join(newDir,name));
     if(expected['android.json'])await copyFile(join(payload,'android.json'),join(newDir,'android.json'));
-    run('pwsh',['-NoProfile','-File',androidRecovery,'-Action','Import','-Directory',newDir,'-Payload',join(payload,'android-recovery.json')]);
+    run(powershell,['-NoProfile','-File',androidRecovery,'-Action','Import','-Directory',newDir,'-Payload',join(payload,'android-recovery.json')]);
    }else if(androidFiles.some(name=>expected[name]))throw Error('Missing Android recovery password envelope');
    src.hostname=admin.hostname;src.port=admin.port;src.pathname='/'+name;
    const env=raw.replace(/^DATABASE_URL=.*$/m,'DATABASE_URL='+src.href).replace(/^MEDIA_STORAGE_DIR=.*$/m,'MEDIA_STORAGE_DIR='+join(newDir,'media').replaceAll('\\','/'));
