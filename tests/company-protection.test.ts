@@ -72,6 +72,20 @@ test('missing or modified archive cannot be reported healthy', async () => {
   } finally { await f.cleanup(); }
 });
 
+test('malformed private protection state never exposes parser contents through an error cause', async () => {
+  const f = await fixture();
+  try {
+    await writeFile(join(f.company, 'protection/status.json'), '{"password":"DO_NOT_LOG_PRIVATE_STATE",invalid');
+    await assert.rejects(protectionStatus(f.policy, f.deps), (error: unknown) => {
+      assert.ok(error instanceof Error);
+      assert.equal(error.message, 'PRIVATE_STATE_UNREADABLE');
+      assert.equal(error.cause, undefined, 'raw JSON parser errors can contain protected contents');
+      assert.doesNotMatch(String(error.stack) + JSON.stringify(error), /DO_NOT_LOG_PRIVATE_STATE/);
+      return true;
+    });
+  } finally { await f.cleanup(); }
+});
+
 test('overlapping backups are excluded and orphan locks require explicit, safe recovery', async () => {
   const f = await fixture();
   try {

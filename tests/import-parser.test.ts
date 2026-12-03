@@ -66,7 +66,7 @@ test('Import parser preserves mixed-script exact text and rejects formulas, nume
     }
   }
   await assert.rejects(readImportGrid(bomb, 'parts.xlsx'), /PAYLOAD_TOO_LARGE/);
-  assert.deepEqual(csvRows('sku,name_en\r\n"00-A","Part, with \"\"quotes\"\""'), [
+  assert.deepEqual(csvRows('sku,name_en\r\n"00-A","Part, with ""quotes"""'), [
     ['sku', 'name_en'],
     ['00-A', 'Part, with "quotes"'],
   ]);

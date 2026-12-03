@@ -36,8 +36,9 @@ function restrict(dir){
 async function requireMissing(file){try{await stat(file);}catch(e){if(e.code==='ENOENT')return;throw e;}throw Error('Output already exists');}
 async function scratch(parent,task){
   const tmp=await mkdtemp(join(resolve(parent),'recovery-work-'));
+  if(dirname(tmp)!==resolve(parent))throw Error('Unexpected staging directory');
   try{restrict(tmp);return await task(tmp);}
-  finally{if(dirname(tmp)!==resolve(parent))throw Error('Unexpected staging directory');await rm(tmp,{recursive:true,force:false});}
+  finally{await rm(tmp,{recursive:true,force:false});}
 }
 if(action==='backup' && args.length===3){
  const [privateDir,pem,output]=args.map(p=>resolve(p));await requireMissing(output);

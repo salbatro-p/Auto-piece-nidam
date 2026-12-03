@@ -81,7 +81,14 @@ const inside = (parent: string, child: string) => { const r = relative(parent, c
 const protectionDirectory = (policy: ProtectionPolicy) => join(policy.companyDirectory, 'protection');
 const statePath = (policy: ProtectionPolicy) => join(protectionDirectory(policy), 'status.json');
 const lockPath = (policy: ProtectionPolicy) => join(protectionDirectory(policy), 'run.lock');
-async function json(file: string, fallback: unknown) { try { return JSON.parse(await readFile(file, 'utf8')); } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return fallback; throw Error('PRIVATE_STATE_UNREADABLE'); } }
+async function json(file: string, fallback: unknown) {
+  try { return JSON.parse(await readFile(file, 'utf8')); }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return fallback;
+    // eslint-disable-next-line preserve-caught-error -- A parser cause can contain protected configuration contents.
+    throw Error('PRIVATE_STATE_UNREADABLE');
+  }
+}
 async function atomicJson(file: string, value: unknown) {
   const temporary = file + '.' + randomUUID() + '.tmp';
   await writeFile(temporary, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
@@ -230,6 +237,7 @@ export async function runProtection(policy: ProtectionPolicy, action: 'run' | 'c
       }
       const other = await json(lockPath(policy), null);
       if (!other && Date.now() < deadline) continue;
+      // eslint-disable-next-line preserve-caught-error -- Expected lock contention is a domain state; keep private filesystem errors redacted.
       if (other?.action !== 'check' || !deps.alive(other.pid) || Date.now() >= deadline) throw Error('PROTECTION_LOCKED');
       await delay(250);
       }
