@@ -1,5 +1,7 @@
 # AutoParts Business acceptance
 
+Current release investigation: [3 December local Phase 1 matrix](LOCAL_PHASE_1_ACCEPTANCE_2026-12-03.md), including Android, migration 018, actual company recovery, and explicit final-main/device gates. Earlier results below retain their historical scope.
+
 The [22 November local acceptance matrix](LOCAL_PHASE1_2026-11-22.md) covers the Windows company installation, migration 016, language checks and local recovery. Earlier dated observations follow.
 
 ## Historical Phase 1 report
