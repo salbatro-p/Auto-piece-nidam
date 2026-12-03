@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-03T09:30:41.064Z",
+  "keysPerLocale": 692,
+  "technicalCoverage": {
+    "ar": 100,
+    "fr": 100,
+    "en": 100
+  },
+  "backendDomainErrorCodes": 50,
+  "missing": [],
+  "reviewStatus": {
+    "ar": "NOT_REVIEWED",
+    "fr": "NOT_REVIEWED",
+    "en": "NOT_REVIEWED"
+  },
+  "professionallyApprovedPercent": 0
+}

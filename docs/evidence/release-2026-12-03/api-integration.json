@@ -1,0 +1,193 @@
+{
+  "started": "2026-12-03T09:30:47.666Z",
+  "finished": "2026-12-03T09:33:27.814Z",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "database": "isolated PostgreSQL database; synthetic fixtures; API injection with real transactions"
+  },
+  "tests": [
+    {
+      "id": "STOCK-QUALITY",
+      "status": "PASS",
+      "durationMs": 680.9489000000012
+    },
+    {
+      "id": "DASHBOARD-SCOPE",
+      "status": "PASS",
+      "durationMs": 107.40910000000076
+    },
+    {
+      "id": "IMG-VARIANTS-COVERAGE",
+      "status": "PASS",
+      "durationMs": 569.2002999999986
+    },
+    {
+      "id": "IMG-BATCH-1000",
+      "status": "PASS",
+      "durationMs": 147806.3467
+    },
+    {
+      "id": "IMG-EXACT-RIGHTS",
+      "status": "PASS",
+      "durationMs": 357.66950000001816
+    },
+    {
+      "id": "TECHNICAL-ATTRIBUTES",
+      "status": "PASS",
+      "durationMs": 143.63929999998072
+    },
+    {
+      "id": "CATALOG-EXPORT",
+      "status": "PASS",
+      "durationMs": 56.31040000001667
+    },
+    {
+      "id": "API-CONTRACT",
+      "status": "PASS",
+      "durationMs": 5.763700000010431
+    },
+    {
+      "id": "OPENING-BALANCE",
+      "status": "PASS",
+      "durationMs": 312.21899999998277
+    },
+    {
+      "id": "CATALOG-LINKS",
+      "status": "PASS",
+      "durationMs": 126.33209999999963
+    },
+    {
+      "id": "MULTILINE-RECEIPT",
+      "status": "PASS",
+      "durationMs": 173.6259999999893
+    },
+    {
+      "id": "CATALOG-FEED-SAFETY",
+      "status": "PASS",
+      "durationMs": 98.7098999999871
+    },
+    {
+      "id": "ORIGINAL-VISUAL-SAFETY",
+      "status": "PASS",
+      "durationMs": 456.64079999999376
+    },
+    {
+      "id": "INV-01",
+      "status": "PASS",
+      "durationMs": 481.0460000000021
+    },
+    {
+      "id": "INV-02",
+      "status": "PASS",
+      "durationMs": 85.06130000000121
+    },
+    {
+      "id": "INV-03",
+      "status": "PASS",
+      "durationMs": 43.63300000000163
+    },
+    {
+      "id": "INV-04",
+      "status": "PASS",
+      "durationMs": 95.17730000001029
+    },
+    {
+      "id": "INV-05",
+      "status": "PASS",
+      "durationMs": 57.062999999994645
+    },
+    {
+      "id": "INV-06",
+      "status": "PASS",
+      "durationMs": 78.88869999998133
+    },
+    {
+      "id": "INV-07",
+      "status": "PASS",
+      "durationMs": 16.88750000001164
+    },
+    {
+      "id": "INV-08",
+      "status": "PASS",
+      "durationMs": 17.44089999998687
+    },
+    {
+      "id": "COUNT-CONTROLS",
+      "status": "PASS",
+      "durationMs": 71.58269999999902
+    },
+    {
+      "id": "SEC-01",
+      "status": "PASS",
+      "durationMs": 56.73889999999665
+    },
+    {
+      "id": "SEC-02",
+      "status": "PASS",
+      "durationMs": 390.17049999997835
+    },
+    {
+      "id": "LOCAL-PASSWORD-LOGIN",
+      "status": "PASS",
+      "durationMs": 279.47709999998915
+    },
+    {
+      "id": "MFA-SESSION",
+      "status": "PASS",
+      "durationMs": 152.27700000000186
+    },
+    {
+      "id": "DATA-01-SMALL",
+      "status": "PASS",
+      "durationMs": 58.5732999999891
+    },
+    {
+      "id": "DATA-02",
+      "status": "PASS",
+      "durationMs": 41.79529999999795
+    },
+    {
+      "id": "I18N-API",
+      "status": "PASS",
+      "durationMs": 124.33869999999297
+    },
+    {
+      "id": "REL-01-ROLLBACK-REL-03",
+      "status": "PASS",
+      "durationMs": 47.8466999999946
+    },
+    {
+      "id": "LEDGER-RECONCILIATION",
+      "status": "PASS",
+      "durationMs": 4.738899999996647
+    },
+    {
+      "id": "DATA-01-REL-02-IMPORT",
+      "status": "PASS",
+      "durationMs": 711.2412999999942
+    },
+    {
+      "id": "INV-BINS",
+      "status": "PASS",
+      "durationMs": 81.12429999999586
+    },
+    {
+      "id": "I18N-CONTENT-REVIEW",
+      "status": "PASS",
+      "durationMs": 51.64340000000084
+    },
+    {
+      "id": "QUOTES-TAX",
+      "status": "PASS",
+      "durationMs": 71.65840000001481
+    },
+    {
+      "id": "SEC-ONBOARDING",
+      "status": "PASS",
+      "durationMs": 128.80059999998775
+    }
+  ],
+  "passed": 36,
+  "failed": 0
+}

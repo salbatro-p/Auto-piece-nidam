@@ -1,0 +1,335 @@
+{
+  "environment": "Desktop Chromium browser emulation; click-to-lang/dir assertion includes automation round trips; not target hardware render profiling",
+  "observations": [
+    {
+      "screen": "login-phone",
+      "locale": "fr",
+      "durationMs": 127.18619999999646
+    },
+    {
+      "screen": "login-phone",
+      "locale": "ar",
+      "durationMs": 149.2387000000017
+    },
+    {
+      "screen": "login-phone",
+      "locale": "en",
+      "durationMs": 101.62669999999343
+    },
+    {
+      "screen": "login-tablet",
+      "locale": "fr",
+      "durationMs": 162.23089999999502
+    },
+    {
+      "screen": "login-tablet",
+      "locale": "ar",
+      "durationMs": 157.47260000000097
+    },
+    {
+      "screen": "login-tablet",
+      "locale": "en",
+      "durationMs": 103.58890000000247
+    },
+    {
+      "screen": "pos-cart-tablet",
+      "locale": "fr",
+      "durationMs": 157.32060000000638
+    },
+    {
+      "screen": "pos-cart-tablet",
+      "locale": "ar",
+      "durationMs": 254.2468000000008
+    },
+    {
+      "screen": "pos-cart-tablet",
+      "locale": "en",
+      "durationMs": 148.38330000000133
+    },
+    {
+      "screen": "pos-cart-tablet",
+      "locale": "fr",
+      "durationMs": 168.971000000005
+    },
+    {
+      "screen": "pos-cart-tablet",
+      "locale": "ar",
+      "durationMs": 171.4925000000003
+    },
+    {
+      "screen": "pos-cart-tablet",
+      "locale": "en",
+      "durationMs": 151.56240000000253
+    },
+    {
+      "screen": "dashboard-phone",
+      "locale": "fr",
+      "durationMs": 129.8793999999907
+    },
+    {
+      "screen": "dashboard-phone",
+      "locale": "ar",
+      "durationMs": 151.98140000000421
+    },
+    {
+      "screen": "dashboard-phone",
+      "locale": "en",
+      "durationMs": 101.82229999999981
+    },
+    {
+      "screen": "catalog-phone",
+      "locale": "fr",
+      "durationMs": 136.159799999994
+    },
+    {
+      "screen": "catalog-phone",
+      "locale": "ar",
+      "durationMs": 120.63009999999485
+    },
+    {
+      "screen": "catalog-phone",
+      "locale": "en",
+      "durationMs": 119.84640000000945
+    },
+    {
+      "screen": "inventory-phone",
+      "locale": "fr",
+      "durationMs": 129.5332999999955
+    },
+    {
+      "screen": "inventory-phone",
+      "locale": "ar",
+      "durationMs": 127.23859999999695
+    },
+    {
+      "screen": "inventory-phone",
+      "locale": "en",
+      "durationMs": 108.0063000000082
+    },
+    {
+      "screen": "purchases-phone",
+      "locale": "fr",
+      "durationMs": 91.55160000000615
+    },
+    {
+      "screen": "purchases-phone",
+      "locale": "ar",
+      "durationMs": 96.48850000000675
+    },
+    {
+      "screen": "purchases-phone",
+      "locale": "en",
+      "durationMs": 120.39849999999569
+    },
+    {
+      "screen": "suppliers-phone",
+      "locale": "fr",
+      "durationMs": 116.42299999999523
+    },
+    {
+      "screen": "suppliers-phone",
+      "locale": "ar",
+      "durationMs": 115.13240000000224
+    },
+    {
+      "screen": "suppliers-phone",
+      "locale": "en",
+      "durationMs": 103.82719999999972
+    },
+    {
+      "screen": "vehicles-phone",
+      "locale": "fr",
+      "durationMs": 104.33740000000398
+    },
+    {
+      "screen": "vehicles-phone",
+      "locale": "ar",
+      "durationMs": 120.02939999999944
+    },
+    {
+      "screen": "vehicles-phone",
+      "locale": "en",
+      "durationMs": 95.34999999999127
+    },
+    {
+      "screen": "imports-phone",
+      "locale": "fr",
+      "durationMs": 131.04160000001139
+    },
+    {
+      "screen": "imports-phone",
+      "locale": "ar",
+      "durationMs": 117.12599999998929
+    },
+    {
+      "screen": "imports-phone",
+      "locale": "en",
+      "durationMs": 95.15760000000591
+    },
+    {
+      "screen": "audit-phone",
+      "locale": "fr",
+      "durationMs": 139.35349999999744
+    },
+    {
+      "screen": "audit-phone",
+      "locale": "ar",
+      "durationMs": 107.8972999999969
+    },
+    {
+      "screen": "audit-phone",
+      "locale": "en",
+      "durationMs": 146.9704999999958
+    },
+    {
+      "screen": "team-phone",
+      "locale": "fr",
+      "durationMs": 134.67910000000848
+    },
+    {
+      "screen": "team-phone",
+      "locale": "ar",
+      "durationMs": 131.1131999999925
+    },
+    {
+      "screen": "team-phone",
+      "locale": "en",
+      "durationMs": 96.50079999999434
+    },
+    {
+      "screen": "dashboard-tablet",
+      "locale": "fr",
+      "durationMs": 144.26660000000265
+    },
+    {
+      "screen": "dashboard-tablet",
+      "locale": "ar",
+      "durationMs": 126.63790000000154
+    },
+    {
+      "screen": "dashboard-tablet",
+      "locale": "en",
+      "durationMs": 112.22759999999835
+    },
+    {
+      "screen": "catalog-tablet",
+      "locale": "fr",
+      "durationMs": 137.67540000000736
+    },
+    {
+      "screen": "catalog-tablet",
+      "locale": "ar",
+      "durationMs": 120.61620000000403
+    },
+    {
+      "screen": "catalog-tablet",
+      "locale": "en",
+      "durationMs": 149.72419999999693
+    },
+    {
+      "screen": "inventory-tablet",
+      "locale": "fr",
+      "durationMs": 168.58220000000438
+    },
+    {
+      "screen": "inventory-tablet",
+      "locale": "ar",
+      "durationMs": 127.83169999999518
+    },
+    {
+      "screen": "inventory-tablet",
+      "locale": "en",
+      "durationMs": 108.34560000000056
+    },
+    {
+      "screen": "purchases-tablet",
+      "locale": "fr",
+      "durationMs": 109.39130000000296
+    },
+    {
+      "screen": "purchases-tablet",
+      "locale": "ar",
+      "durationMs": 96.79180000000633
+    },
+    {
+      "screen": "purchases-tablet",
+      "locale": "en",
+      "durationMs": 98.97879999999714
+    },
+    {
+      "screen": "suppliers-tablet",
+      "locale": "fr",
+      "durationMs": 112.28919999999925
+    },
+    {
+      "screen": "suppliers-tablet",
+      "locale": "ar",
+      "durationMs": 104.14979999999923
+    },
+    {
+      "screen": "suppliers-tablet",
+      "locale": "en",
+      "durationMs": 109.7549999999901
+    },
+    {
+      "screen": "vehicles-tablet",
+      "locale": "fr",
+      "durationMs": 112.02460000000428
+    },
+    {
+      "screen": "vehicles-tablet",
+      "locale": "ar",
+      "durationMs": 124.34969999999157
+    },
+    {
+      "screen": "vehicles-tablet",
+      "locale": "en",
+      "durationMs": 99.67690000000584
+    },
+    {
+      "screen": "imports-tablet",
+      "locale": "fr",
+      "durationMs": 137.90260000000126
+    },
+    {
+      "screen": "imports-tablet",
+      "locale": "ar",
+      "durationMs": 113.42130000000179
+    },
+    {
+      "screen": "imports-tablet",
+      "locale": "en",
+      "durationMs": 112.35540000000037
+    },
+    {
+      "screen": "audit-tablet",
+      "locale": "fr",
+      "durationMs": 117.80559999999241
+    },
+    {
+      "screen": "audit-tablet",
+      "locale": "ar",
+      "durationMs": 103.52980000000389
+    },
+    {
+      "screen": "audit-tablet",
+      "locale": "en",
+      "durationMs": 142.65350000000035
+    },
+    {
+      "screen": "team-tablet",
+      "locale": "fr",
+      "durationMs": 119.06110000000626
+    },
+    {
+      "screen": "team-tablet",
+      "locale": "ar",
+      "durationMs": 115.96489999999176
+    },
+    {
+      "screen": "team-tablet",
+      "locale": "en",
+      "durationMs": 108.91670000000158
+    }
+  ]
+}

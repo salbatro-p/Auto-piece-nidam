@@ -1,0 +1,20 @@
+{
+  "startedAt": "2026-12-03T09:30:54.527Z",
+  "finishedAt": "2026-12-03T09:33:22.332Z",
+  "durationMs": 147805.1842,
+  "rows": 1000,
+  "outcomes": {
+    "STAGED": 900,
+    "DUPLICATE": 50,
+    "ERROR": 50
+  },
+  "archiveBytes": 239183,
+  "peakRssMiB": 256.91796875,
+  "memoryCeilingMiB": 512,
+  "apiRestartAfter": 500,
+  "replaySameRow": true,
+  "unchangedStock": true,
+  "automaticallyApproved": 0,
+  "scope": "Synthetic pixel fixtures, not real vehicle photos. Real PostgreSQL/API, same Excel/ZIP parser as browser; sequential bounded processing.",
+  "status": "PASS"
+}
