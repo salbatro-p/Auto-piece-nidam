@@ -2,6 +2,8 @@
 
 هاد التطبيق تابع لنفس الشركة ونفس المخزون ديال نسخة الحاسوب. الملف اللي كيتسلّم للمالك هو `AutoParts-Business.apk` موقّع بمفتاح الشركة. ما فيه لا كلمة سر جاهزة لا حساب إضافي لا مخزون مصنوع.
 
+[حمّل النسخة الموقّعة من GitHub](https://github.com/salbatro-p/Auto-piece-nidam/releases/download/business-android-23/AutoParts-Business.apk?download=1). رقم النسخة 23؛ البصمة وشرح البداية ونتائج الفحص موجودين فـ[صفحة الإصدار](https://github.com/salbatro-p/Auto-piece-nidam/releases/tag/business-android-23). راجع [حدود توافق الهواتف والاختبارات الفعلية](PHONE_COMPATIBILITY_AR.md): الملف خاص بـAndroid، وماشي ملف تثبيت iPhone. هاد النسخة صلّحت مسارات ملفات الواجهة داخل APK؛ استعملها عوض النسخة 21 القديمة.
+
 ## أول استعمال
 
 1. شغّل **Open AutoParts.cmd** فحاسوب الشركة وخليه خدام.

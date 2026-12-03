@@ -3,7 +3,8 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 const read=async name=>JSON.parse(await readFile(`docs/evidence/${name}.json`,'utf8'));
 const [api,browser,coverage,performance,imports,restore,restart,audit]=await Promise.all(['api-integration','browser-results','translation-coverage','performance','import-resumption','restore-drill','database-restart','dependency-audit'].map(read));
-const batch=await read('image-batch-1000'),images=await read('image-browser'),bulkBrowser=await read('image-bulk-browser').catch(()=>null);
+await read('image-browser');
+const batch=await read('image-batch-1000'),bulkBrowser=await read('image-bulk-browser').catch(()=>null);
 const soak=await read('pool-soak').catch(()=>null);
 const timezone=await read('business-timezone').catch(()=>null),resume=await read('runtime-resume').catch(()=>null);
 async function files(dir){const found=[];for(const entry of await readdir(dir,{withFileTypes:true})){if(['node_modules','dist','.local'].includes(entry.name))continue;const path=`${dir}/${entry.name}`;found.push(...(entry.isDirectory()?await files(path):[path]));}return found;}

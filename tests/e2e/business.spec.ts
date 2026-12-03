@@ -367,7 +367,7 @@ test('I18N-02 owner phone product image and carton receipt preserve drafts; scre
   await axe(page, 'owner-dashboard-ar');
   await jsonEvidence('locale-switch-timings', {
     environment:
-      'Desktop Chromium browser emulation; click-to-lang/dir assertion includes automation round trips; not target hardware render profiling',
+      `${testInfo.project.use.browserName ?? 'chromium'} browser emulation; mobile=${testInfo.project.use.isMobile === true}; click-to-lang/dir assertion includes automation round trips; not target hardware render profiling`,
     observations: timings,
   });
   await switchLanguage(page, 'en');

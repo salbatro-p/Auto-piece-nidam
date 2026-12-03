@@ -1,0 +1,312 @@
+{
+  "startedAt": "2026-12-03T10:05:08.809Z",
+  "database": "autoparts_load_1796292001314",
+  "result": "PASS",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "transport": "Fastify injection with real PostgreSQL; no TCP/WAN/device timing"
+  },
+  "profile": {
+    "rounds": 30,
+    "intervalMs": 10000,
+    "requestsPerRound": 100,
+    "durationTargetMs": 300000,
+    "readRequestsPerRound": 90,
+    "writeRequestsPerRound": 10,
+    "distinctReceiptsPerRound": 5,
+    "poolMax": 30,
+    "poolMin": 8,
+    "memoryGuardMiB": 512
+  },
+  "bursts": [
+    {
+      "round": 1,
+      "requests": 100,
+      "durationMs": 722.98,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 151.18
+    },
+    {
+      "round": 2,
+      "requests": 100,
+      "durationMs": 380.32,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 145.11
+    },
+    {
+      "round": 3,
+      "requests": 100,
+      "durationMs": 319.29,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 163.91
+    },
+    {
+      "round": 4,
+      "requests": 100,
+      "durationMs": 305.81,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 144.27
+    },
+    {
+      "round": 5,
+      "requests": 100,
+      "durationMs": 300.6,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 162.15
+    },
+    {
+      "round": 6,
+      "requests": 100,
+      "durationMs": 274.05,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 143.5
+    },
+    {
+      "round": 7,
+      "requests": 100,
+      "durationMs": 287.81,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 162.05
+    },
+    {
+      "round": 8,
+      "requests": 100,
+      "durationMs": 296.06,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 146.56
+    },
+    {
+      "round": 9,
+      "requests": 100,
+      "durationMs": 244.62,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 160.44
+    },
+    {
+      "round": 10,
+      "requests": 100,
+      "durationMs": 297.36,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 144.68
+    },
+    {
+      "round": 11,
+      "requests": 100,
+      "durationMs": 257.66,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 159.82
+    },
+    {
+      "round": 12,
+      "requests": 100,
+      "durationMs": 251.27,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 169.27
+    },
+    {
+      "round": 13,
+      "requests": 100,
+      "durationMs": 245.66,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 179.41
+    },
+    {
+      "round": 14,
+      "requests": 100,
+      "durationMs": 203.31,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 189.78
+    },
+    {
+      "round": 15,
+      "requests": 100,
+      "durationMs": 230.65,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 183.13
+    },
+    {
+      "round": 16,
+      "requests": 100,
+      "durationMs": 232.37,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 212.28
+    },
+    {
+      "round": 17,
+      "requests": 100,
+      "durationMs": 237.36,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 219.58
+    },
+    {
+      "round": 18,
+      "requests": 100,
+      "durationMs": 220,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 218.86
+    },
+    {
+      "round": 19,
+      "requests": 100,
+      "durationMs": 237,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 208.82
+    },
+    {
+      "round": 20,
+      "requests": 100,
+      "durationMs": 226.03,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 226.38
+    },
+    {
+      "round": 21,
+      "requests": 100,
+      "durationMs": 210.92,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 220.01
+    },
+    {
+      "round": 22,
+      "requests": 100,
+      "durationMs": 220.26,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 222.11
+    },
+    {
+      "round": 23,
+      "requests": 100,
+      "durationMs": 236.95,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 222.01
+    },
+    {
+      "round": 24,
+      "requests": 100,
+      "durationMs": 229.98,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 212.56
+    },
+    {
+      "round": 25,
+      "requests": 100,
+      "durationMs": 250.98,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 230.66
+    },
+    {
+      "round": 26,
+      "requests": 100,
+      "durationMs": 250.02,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 240.01
+    },
+    {
+      "round": 27,
+      "requests": 100,
+      "durationMs": 227.16,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 240.13
+    },
+    {
+      "round": 28,
+      "requests": 100,
+      "durationMs": 238.51,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 240.24
+    },
+    {
+      "round": 29,
+      "requests": 100,
+      "durationMs": 240.8,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 229.68
+    },
+    {
+      "round": 30,
+      "requests": 100,
+      "durationMs": 230.86,
+      "connections": 30,
+      "waitingAfter": 0,
+      "rssMiB": 246.81
+    }
+  ],
+  "statuses": {
+    "200": 3000
+  },
+  "limits": [
+    "Five-minute burst soak, not a multi-hour soak or hosted availability measurement.",
+    "Synthetic local load fixture only; no company transactions or production pool.",
+    "Measures recovery from queued demand, not PostgreSQL connection exhaustion by other services."
+  ],
+  "fixtures": {
+    "products": 100000,
+    "fitments": 1000000,
+    "vehicles": 10000
+  },
+  "stockBefore": 500,
+  "rssBeforeMiB": 130.04296875,
+  "durationMs": 300003.7,
+  "stockAfter": 650,
+  "expectedStockIncrease": 150,
+  "distinctReceipts": 150,
+  "postedReceiptMovements": 150,
+  "reconciliation": {
+    "balanced": true,
+    "items": []
+  },
+  "binReconciliation": {
+    "balanced": true,
+    "warehouseDifferences": [],
+    "ledgerDifferences": []
+  },
+  "requests": 3000,
+  "latencyMs": {
+    "p50": 139.86,
+    "p95": 271.64,
+    "p99": 606.76,
+    "max": 721.8232999999998
+  },
+  "pool": {
+    "maxConnections": 30,
+    "maxWaiting": 221,
+    "waitingAtEnd": 0
+  },
+  "memory": {
+    "peakRssMiB": 248.68,
+    "finalRssMiB": 248.68
+  },
+  "eventLoopP99Ms": 32.44,
+  "databaseConnectionErrors": 0,
+  "finishedAt": "2026-12-03T10:10:10.250Z"
+}

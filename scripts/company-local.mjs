@@ -66,7 +66,7 @@ if(action==='status') {
       proxy:{'/api':'http://127.0.0.1:'+settings.API_PORT}
     }});
     await writeFile(state,JSON.stringify({runId}),{mode:0o600});
-  }catch(error){console.error('Could not open the company preview.');process.emit('SIGTERM');}
+  }catch{console.error('Could not open the company preview.');process.emit('SIGTERM');}
   if(web){
     console.log('Company online at '+origin.origin);
     const watcher=setInterval(async()=>{

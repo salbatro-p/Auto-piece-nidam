@@ -18,6 +18,7 @@
     "packages/**/*.ts",
     "packages/**/*.tsx",
     "tests/**/*.ts",
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "playwright.phone.config.ts"
   ]
 }

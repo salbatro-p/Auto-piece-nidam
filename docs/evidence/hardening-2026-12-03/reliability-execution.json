@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "4957e8c3cd197a8f31e44230292b2bb4a687699c",
+  "startedAt": "2026-12-03T10:12:17.616Z",
+  "minimumFreeBytes": 1537396736,
+  "status": "PASS",
+  "imported": {
+    "count": 100000,
+    "distinct_count": 100000
+  },
+  "importResult": "PASS",
+  "restartResult": "PASS",
+  "finishedAt": "2026-12-03T10:13:22.232Z",
+  "finalFreeBytes": 1558904832
+}

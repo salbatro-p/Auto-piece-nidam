@@ -1,0 +1,37 @@
+{
+  "sourceCommit": "ac0a737544f060886980b49d3a3eb250b02c5075",
+  "workingChanges": [
+    ".github/workflows/quality.yml",
+    "apps/business/src/styles.css",
+    "docs/ANDROID_BUSINESS_AR.md",
+    "docs/IMPLEMENTATION_PLAN.md",
+    "docs/LOCAL_PHASE_1_ACCEPTANCE_2026-12-03.md",
+    "docs/TRACEABILITY.md",
+    "package.json",
+    "tests/e2e/business.spec.ts",
+    "tsconfig.json"
+  ],
+  "startedAt": "2026-12-03T15:57:04.327Z",
+  "status": "PASS",
+  "engine": "Playwright WebKit 27.2; mobile/touch; not a physical iPhone",
+  "stages": {
+    "initialize": "PASS",
+    "start-database": "PASS",
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "build": "PASS",
+    "migrate": "PASS",
+    "seed": "PASS",
+    "phones": "PASS",
+    "stop-database": "PASS"
+  },
+  "browserStats": {
+    "startTime": "2026-12-03T15:57:25.109Z",
+    "duration": 166944.258,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "finishedAt": "2026-12-03T16:00:13.706Z"
+}

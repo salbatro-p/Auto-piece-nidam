@@ -1,0 +1,445 @@
+{
+  "date": "2026-12-03T16:28:34.886Z",
+  "applicationSource": "908b129e46a12608f6bc5fe5470469e0cd13d756",
+  "sourceDirty": false,
+  "versionCode": 23,
+  "apkSha256": "23e5b2f0d3ef8ea2e394b927242a4abc6bcc1c1aea8f627cc5b49e97bdae72b7",
+  "bytes": 403375,
+  "minSdk": 26,
+  "targetSdk": 34,
+  "executedEnvironment": "Android 14 / API34 emulator, WebView113; not physical phone",
+  "bundledLayoutFixVerified": true,
+  "signerSha256": "dd94ff69b2512be7ae87b169e9f7644e1400165c9d68f7065971f60ec1f05bd4",
+  "native": {
+    "checks": [
+      {
+        "gate": "complete Business HTML and referenced JS/CSS are Android-readable without network",
+        "pass": true
+      },
+      {
+        "gate": "interrupted download preserves active copy",
+        "pass": true
+      },
+      {
+        "gate": "abandoned download is removed without losing active copy",
+        "pass": true
+      },
+      {
+        "gate": "atomic replacement removes previous complete copy",
+        "pass": true
+      },
+      {
+        "gate": "10729th record searchable after complete pagination",
+        "pass": true
+      },
+      {
+        "gate": "full catalogue search under five seconds on test emulator",
+        "pass": true
+      },
+      {
+        "gate": "Arabic digit and French accent search",
+        "pass": true
+      },
+      {
+        "gate": "SQLite payload contains no plaintext references",
+        "pass": true
+      },
+      {
+        "gate": "snapshot AES key is nonexportable",
+        "pass": true
+      },
+      {
+        "gate": "authenticated encryption rejects row substitution",
+        "pass": true
+      },
+      {
+        "gate": "authenticated encryption rejects modified data",
+        "pass": true
+      },
+      {
+        "gate": "offline password correct and incorrect",
+        "pass": true
+      },
+      {
+        "gate": "independent salted password proofs",
+        "pass": true
+      },
+      {
+        "gate": "pinned Morocco clock September",
+        "pass": true
+      },
+      {
+        "gate": "pinned Morocco clock November",
+        "pass": true
+      },
+      {
+        "gate": "localized native text ar",
+        "pass": true
+      },
+      {
+        "gate": "localized native text fr",
+        "pass": true
+      },
+      {
+        "gate": "localized native text en",
+        "pass": true
+      },
+      {
+        "gate": "clear removes active copy and encrypted records",
+        "pass": true
+      }
+    ],
+    "records": 10729,
+    "searchMs": 2447
+  },
+  "network": {
+    "checks": [
+      {
+        "gate": "fixture network connected before download",
+        "pass": true
+      },
+      {
+        "gate": "real company HTTPS login without certificate bypass",
+        "pass": true
+      },
+      {
+        "gate": "real native paginated download completes",
+        "pass": true
+      },
+      {
+        "gate": "large company catalogue saved completely",
+        "pass": true
+      },
+      {
+        "gate": "all saved receipts downloaded",
+        "pass": true
+      },
+      {
+        "gate": "only authorized photographs saved",
+        "pass": true
+      },
+      {
+        "gate": "downloaded password proof works",
+        "pass": true
+      },
+      {
+        "gate": "Android has no active network",
+        "pass": true
+      },
+      {
+        "gate": "offline unlock input accepts company password",
+        "pass": true
+      },
+      {
+        "gate": "tap Open saved browsing",
+        "pass": true
+      },
+      {
+        "gate": "tap العربية",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets ar 320",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue ar 320",
+        "pass": true
+      },
+      {
+        "gate": "tap Français",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets fr 320",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue fr 320",
+        "pass": true
+      },
+      {
+        "gate": "tap English",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets en 320",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue en 320",
+        "pass": true
+      },
+      {
+        "gate": "tap العربية",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets ar 390",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue ar 390",
+        "pass": true
+      },
+      {
+        "gate": "tap Français",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets fr 390",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue fr 390",
+        "pass": true
+      },
+      {
+        "gate": "tap English",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets en 390",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue en 390",
+        "pass": true
+      },
+      {
+        "gate": "tap العربية",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets ar 768",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue ar 768",
+        "pass": true
+      },
+      {
+        "gate": "tap Français",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets fr 768",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue fr 768",
+        "pass": true
+      },
+      {
+        "gate": "tap English",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets en 768",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue en 768",
+        "pass": true
+      },
+      {
+        "gate": "tap العربية",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets ar 1280",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue ar 1280",
+        "pass": true
+      },
+      {
+        "gate": "tap Français",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets fr 1280",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue fr 1280",
+        "pass": true
+      },
+      {
+        "gate": "tap English",
+        "pass": true
+      },
+      {
+        "gate": "native buttons have 48dp touch targets en 1280",
+        "pass": true
+      },
+      {
+        "gate": "radio-off catalogue en 1280",
+        "pass": true
+      },
+      {
+        "gate": "tap العربية",
+        "pass": true
+      },
+      {
+        "gate": "open saved product ar",
+        "pass": true
+      },
+      {
+        "gate": "tap إلغاء",
+        "pass": true
+      },
+      {
+        "gate": "tap الوصولات",
+        "pass": true
+      },
+      {
+        "gate": "open saved receipt ar",
+        "pass": true
+      },
+      {
+        "gate": "tap إلغاء",
+        "pass": true
+      },
+      {
+        "gate": "tap القطع",
+        "pass": true
+      },
+      {
+        "gate": "tap Français",
+        "pass": true
+      },
+      {
+        "gate": "open saved product fr",
+        "pass": true
+      },
+      {
+        "gate": "tap Annuler",
+        "pass": true
+      },
+      {
+        "gate": "tap Reçus",
+        "pass": true
+      },
+      {
+        "gate": "open saved receipt fr",
+        "pass": true
+      },
+      {
+        "gate": "tap Annuler",
+        "pass": true
+      },
+      {
+        "gate": "tap Pièces",
+        "pass": true
+      },
+      {
+        "gate": "tap English",
+        "pass": true
+      },
+      {
+        "gate": "open saved product en",
+        "pass": true
+      },
+      {
+        "gate": "tap Cancel",
+        "pass": true
+      },
+      {
+        "gate": "tap Receipts",
+        "pass": true
+      },
+      {
+        "gate": "open saved receipt en",
+        "pass": true
+      },
+      {
+        "gate": "tap Cancel",
+        "pass": true
+      },
+      {
+        "gate": "tap Parts",
+        "pass": true
+      },
+      {
+        "gate": "company network restored",
+        "pass": true
+      },
+      {
+        "gate": "tap Company",
+        "pass": true
+      },
+      {
+        "gate": "bundled complete Business interface reaches owner dashboard",
+        "pass": true
+      },
+      {
+        "gate": "offline language preference synchronizes for its authenticated user",
+        "pass": true
+      },
+      {
+        "gate": "cancellable reference search works in the installed Android WebView",
+        "pass": true
+      },
+      {
+        "gate": "tap Save",
+        "pass": true
+      },
+      {
+        "gate": "native export saves exact UTF-8 file bytes",
+        "pass": true
+      },
+      {
+        "gate": "native print targets an actual saved company receipt",
+        "pass": true
+      },
+      {
+        "gate": "Android printing opens without an external browser",
+        "pass": true
+      },
+      {
+        "gate": "save receipt PDF",
+        "pass": true
+      },
+      {
+        "gate": "choose receipt PDF filename",
+        "pass": true
+      },
+      {
+        "gate": "tap Save",
+        "pass": true
+      },
+      {
+        "gate": "saved receipt PDF contains rendered text instead of a blank workspace",
+        "pass": true
+      },
+      {
+        "gate": "confirmed logout immediately revokes cached access",
+        "pass": true
+      },
+      {
+        "gate": "revoked records cannot reopen while deletion is pending",
+        "pass": true
+      },
+      {
+        "gate": "logout erases encrypted company snapshot",
+        "pass": true
+      },
+      {
+        "gate": "company login remains password-only in the APK",
+        "pass": true
+      }
+    ],
+    "mode": "full",
+    "durationMs": 281789,
+    "syncMs": 229949,
+    "products": 10730,
+    "photos": 1
+  },
+  "limits": [
+    "Synthetic 10730 products, one permitted synthetic photograph, three receipts; not real company stock",
+    "Declared API26 minimum is not tested Android8 execution",
+    "Physical devices/network/peripherals remain unverified"
+  ]
+}

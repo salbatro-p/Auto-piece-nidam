@@ -37,5 +37,6 @@ jobs:
             .local/android-ci-build/build-result.json
             .local/android-ci-build/signature-verification.txt
             .local/android-ci-build/package-verification.txt
+            .local/android-ci-build/asset-verification.json
             .local/android-ci-build/verification/signature-verification.txt
           retention-days: 14

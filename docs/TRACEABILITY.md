@@ -1,6 +1,14 @@
 # Blueprint v1.2/v1.3 traceability and acceptance register
 
-Updated 2026-11-11 (Europe/Istanbul). This register extends the existing project with the supplied v1.3 image addendum. **NOT TESTED is not PASS.** A named path indicates implementation location, not acceptance. `docs/evidence/` contains observed runs when present. Test results are summarized in `ACCEPTANCE_REPORT.md`; unrun/manual requirements remain release blockers. Issue owner is Engineering unless a company reviewer is explicitly named. No residual risk has been accepted by the owner.
+Current evidence cross-check: 2026-12-03 (Europe/Istanbul). This register extends the existing project with the supplied v1.3 image addendum. **NOT TESTED is not PASS.** A named path indicates implementation location, not acceptance. The [current Phase 1 matrix](LOCAL_PHASE_1_ACCEPTANCE_2026-12-03.md), [fresh representative hardening run](CURRENT_HARDENING_2026-12-03.md) and [four-perspective review](FINAL_PRODUCT_REVIEW_2026-12-03.md) supersede historical execution dates below. Unrun/manual requirements remain release blockers; no physical device or professional translation approval is inferred from automation.
+
+The original 14 Phase 1 outcomes still apply. P1-01 includes a source-lint gate in addition to typecheck/build/test; the current continuation closes that previously missing command. P1-07/DATA-01/REL-01/REL-02 now have fresh large-data/search/import/crash evidence on main `4957e8c3`. OPS-02 has actual post-migration-018 company backup/isolated restore and protected account/key recovery. P1-03 uses the owner's explicit password-only company exception while retaining default MFA elsewhere. These scoped facts do not automatically convert wider field/licensing/accounting requirements from PARTIAL to PASS.
+
+Issue owner is Engineering unless a company reviewer is explicitly named. Actual stock/photo rights, employee/device validation, off-host key custody and qualified linguistic/accounting/privacy approval require company evidence. Public Shop remains unreleased. No residual risk has been accepted on the company's behalf.
+
+## Historical detailed register and continuing external gates
+
+Final implementation checkpoint `908b129` adds executable coverage for Android bundle readability and scheduler tool availability, alongside the catalogue WebKit layout regression. All 77 Windows core/API, 38 Chromium, eight WebKit and APK23's 19/84 native/journey checks passed in their recorded scopes. The actual scheduled archive matched all 50 public tables on isolated restore. The [current matrix](LOCAL_PHASE_1_ACCEPTANCE_2026-12-03.md) and [build23 evidence](evidence/android-23-2026-12-03/artifact-sha256.json) distinguish this from the superseded APK21 bundle claim and from the later mandatory merged-main check.
 
 ## Phase 1 outcomes and shared specification
 

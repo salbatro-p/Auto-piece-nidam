@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-03T10:12:20.608Z",
+  "database": "autoparts_import_1796292738856",
+  "fixture": "100000 fictional products; no company data",
+  "transport": "Fastify inject with real PostgreSQL and separate worker OS processes",
+  "count": 100000,
+  "observations": [
+    {
+      "event": "Worker process forcibly terminated after committed 50% checkpoint",
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    "Fresh worker completed exactly 100000 rows"
+  ],
+  "workerPeakRssBytes": 260239360,
+  "apiPeakRssBytes": 339169280,
+  "uploadAndValidationMs": 6789.5093,
+  "commitWithRestartMs": 33432.979400000004,
+  "concurrentRead": {
+    "requests": 131,
+    "p95Ms": 24.330400000002555,
+    "maxMs": 65.10570000000007
+  },
+  "totalMs": 48916.4884,
+  "result": "PASS",
+  "imported": {
+    "count": 100000,
+    "distinct_count": 100000
+  },
+  "invalidFile": {
+    "rows": 100000,
+    "rejectedRows": 3,
+    "productsCreated": 0
+  },
+  "balanced": true
+}

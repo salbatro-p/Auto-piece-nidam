@@ -1,4 +1,28 @@
-# Existing AutoParts Business work — v1.3 continuation
+# Existing AutoParts Business work — current continuation plan
+
+## Current checkpoint — 3 December 2026
+
+Continue the existing repository and company; do not restart, reseed or replace them. Main `4957e8c3cd197a8f31e44230292b2bb4a687699c` contains migration 018 and the signed Android client. Both original source copies were clean and safely fast-forwarded. The company remains on D, with its existing active owner and no invented inventory. The current objective still includes successful actual shop operation; a passing local suite alone does not close that objective.
+
+Current evidence is in [the local Phase 1 matrix](LOCAL_PHASE_1_ACCEPTANCE_2026-12-03.md). Windows executed 74 core/API and 37 browser tests without skips or flaky results. Signed APK build 21 passed 18 native checks and a complete 85-checkpoint HTTPS/download/radio-off journey. The [official installer download](https://github.com/salbatro-p/Auto-piece-nidam/releases/tag/business-android-21) was retrieved anonymously and its bytes matched the tested signature/hash. Company backup/isolated restore and restored owner access passed after migration 018. No company stock was seeded.
+
+The 3 December continuation additionally reran the original large-scale gates on current main: a **fresh** synthetic 100,000-product / 10,000-vehicle / 1,000,000-fitment / three-warehouse database, seven performance scenarios, a five-minute 3,000-request pool-pressure drill, actual 100,000-product import with a killed worker at 50%, and a database crash during a stock write. All passed. See [current hardening evidence](CURRENT_HARDENING_2026-12-03.md); historical November measurements below are not substituted for these runs.
+
+The owner explicitly chose password-only access for this company. `COMPANY_PASSWORD_ONLY=true` is the documented company policy; older instructions below requiring this owner's authenticator enrollment are historical. Default MFA remains enforced for other standard deployments. Do not create another owner or reactivate the already-used invitation.
+
+### Remaining implementation and verification order
+
+Latest executed implementation checkpoint: `908b129`, migration 018. Windows 77/77, Chromium 38/38, mobile WebKit 8/8; signed APK23 direct bundle-read/native 19 and full journey 84 all passed. The actual scheduled task and its separate 50-table/account/key restore passed. Original source/configuration/link checkpoints remain recoverable; owner data and password-only policy are preserved. The installer is [build23](https://github.com/salbatro-p/Auto-piece-nidam/releases/tag/business-android-23), superseding historical build21. The updated evidence/documentation head must still pass before merge, followed by the requested final browser group on merged main; publish its exact SHA/result after execution. Do not reopen completed implementations or replace real-data/hardware gates with synthetic fixtures.
+
+1. Source-lint gate implemented with pinned development dependencies, no existing locked version changed. Current Windows run passed lint/typecheck/build/migrations and all 75 core/API tests, including private-error redaction. Keep all regression/security/stock assertions.
+2. Four-perspective review completed against actual screenshots and measured evidence; manual accessibility/linguistic exceptions retained. WebKit table shrink and Android asset packaging defects were reproduced and fixed. Eight mobile/touch workflows and all 38 Chromium cases passed without removing earlier cases. Signed APK23 was rebuilt/reverified with direct local asset reads. Merge only after the **final documentation head** is green; rerun the expanded browser group on merged main as requested and publish its exact result.
+3. Execute the real-company pilot using the existing setup flow: approved first staff account, actual reference/photo/rights records and physically counted opening stock, followed by sale/receipt/reconciliation. Real company data and employee access cannot be fabricated.
+4. Verify the owner's actual phone, counter tablet, scanner, camera and printer. The owner confirmed the current Wi-Fi is a trusted shop network; actual device access remains unverified. Decide whether this computer is the permanent host, reserve its LAN address, and configure private remote-owner access if required. Do not request cloud hosting as a prerequisite for local operation.
+5. Complete company terminology, accounting/tax and privacy review, off-host encrypted archive/recovery-key custody, and operational sign-off before claiming complete shop readiness. Shop Phase 2 and a complete licensed worldwide catalogue remain future scope.
+
+All source, original databases, uploaded files, sales, signing keys and protected configuration remain preserved. Disposable test data is isolated. Keep the existing launcher and [Windows owner guide](WINDOWS_COMPANY_GUIDE_AR.md) as the daily path; the old 4173 preview is not the actual company. No public commerce server was deployed.
+
+## Preserved historical plan — 11 November 2026
 
 Updated 11 November 2026 (Europe/Istanbul). Same repository, same `codex/phase1` branch and authoritative PostgreSQL. This extends the existing plan/traceability; it is not a replacement project. User authorization covers local development and synthetic testing. Production/public deployment, real providers and paid licenses remain unapproved.
 

@@ -23,6 +23,23 @@ public final class NativeChecks extends Instrumentation {
         Bundle result = new Bundle();
         SnapshotStore store = new SnapshotStore(getTargetContext(),"android-verification.db","autoparts.verification.v1");
         try {
+            boolean bundled = true;
+            try (java.io.InputStream input = getTargetContext().getAssets().open("business/index.html")) {
+                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                byte[] buffer = new byte[8192]; int length;
+                while ((length = input.read(buffer)) != -1) bytes.write(buffer, 0, length);
+                String html = new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+                java.util.regex.Matcher refs = java.util.regex.Pattern.compile("(?:src|href)=\"(/assets/[^\"]+)\"").matcher(html);
+                int files = 0;
+                while (refs.find()) {
+                    try (java.io.InputStream asset = getTargetContext().getAssets().open("business" + refs.group(1))) {
+                        if (asset.read() < 0) bundled = false;
+                    }
+                    files++;
+                }
+                bundled = bundled && html.contains("id=\"root\"") && files >= 2;
+            } catch (java.io.IOException missing) { bundled = false; }
+            check("complete Business HTML and referenced JS/CSS are Android-readable without network", bundled);
             store.clear();
             String first = store.begin();
             store.putArray(first,"products",1,new JSONArray().put(new JSONObject().put("sku","original")));

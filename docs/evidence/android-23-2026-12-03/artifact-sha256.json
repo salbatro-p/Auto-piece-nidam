@@ -1,0 +1,67 @@
+{
+  "source": "908b129e46a12608f6bc5fe5470469e0cd13d756",
+  "apkSha256": "23e5b2f0d3ef8ea2e394b927242a4abc6bcc1c1aea8f627cc5b49e97bdae72b7",
+  "syntheticFixture": true,
+  "artifacts": [
+    {
+      "name": "results.json",
+      "bytes": 10148,
+      "sha256": "5859153fe8f4c3eb6e4f89a134534a4829c211ce3f5ae531bffc34bf603f731e"
+    },
+    {
+      "name": "asset-verification.json",
+      "bytes": 2375,
+      "sha256": "d524783c8f5dfb4d7d781aa6d1f368d78d28e92168cce7fdc3393ee5daf01c02"
+    },
+    {
+      "name": "offline-ar-320.png",
+      "bytes": 63721,
+      "sha256": "b8ba3a9e6f8a1ca6b8dc559e2c11af74520ee55cc0823fa98e92e0ee7156907f"
+    },
+    {
+      "name": "offline-fr-390.png",
+      "bytes": 68996,
+      "sha256": "59fdcce5779ffa39eec62c104da4fe9036fc7abf1ffd15386e8370f324637c83"
+    },
+    {
+      "name": "offline-en-768.png",
+      "bytes": 72721,
+      "sha256": "f516a727d41b7d1b9dc0dec787281eafbd48cb726713fe83d90a0463c1826421"
+    },
+    {
+      "name": "online-dashboard.png",
+      "bytes": 97567,
+      "sha256": "73810a5dd2ba8f11d8d22c30697dcf53d330e953bc41bbe2d12b897618bb640f"
+    },
+    {
+      "name": "receipt.pdf",
+      "bytes": 65585,
+      "sha256": "a3025a2772c516a7e4eecaa0d82a14d293d81f5b136856f00871e79a6170d1e7"
+    },
+    {
+      "name": "receipt-render.png",
+      "bytes": 35338,
+      "sha256": "835c5bba71979c283c23126929989bb8b82aee0ebac671a88828bd5d60a227be"
+    },
+    {
+      "name": "operations.json",
+      "bytes": 2899,
+      "sha256": "14711d632a103fe2ecbb970d50ce13601b0e820083c70f84c9e3014faf96691d"
+    },
+    {
+      "name": "public-downloads.json",
+      "bytes": 1413,
+      "sha256": "c038467fedf5d5d4c169625d599a08069c7a9e7a97564b63117643da35b0efd1"
+    },
+    {
+      "name": "source-ci.json",
+      "bytes": 3639,
+      "sha256": "8f954a1464b22c147dd4b2e6fa3c691bb6baa0ae99173d3e457918b1ca6230fe"
+    },
+    {
+      "name": "windows-quality.json",
+      "bytes": 604,
+      "sha256": "00b632c1d0feb652f0a0061046d27a244af24f81f256590753dfff29dbf9da90"
+    }
+  ]
+}

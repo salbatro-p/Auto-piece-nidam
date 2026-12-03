@@ -1,0 +1,74 @@
+{
+  "result": "PASS",
+  "referenced": [
+    "assets/business/assets/index-B1pxG0IK.js",
+    "assets/business/assets/index-Cb2uTrXd.css"
+  ],
+  "files": [
+    {
+      "name": "assets/business/assets/bmw-11431740045-BsFBW4y7.stl",
+      "bytes": 307284,
+      "sha256": "2a0fd2e22dbad89af0c04be0e7722516396808e6fac493f3c070555b01ac4b88"
+    },
+    {
+      "name": "assets/business/assets/image-file.worker-BePAyqb_.js",
+      "bytes": 68409,
+      "sha256": "e7ff87f79b53089db4fd0968d6c57d31f492efee6e3fef4dc006e21f20eb9f22"
+    },
+    {
+      "name": "assets/business/assets/import-file.worker-CA7-ZZDT.js",
+      "bytes": 69390,
+      "sha256": "d086dad07f35afc8e498edba74478e911107deb7db51032f4d8d64d7b0abc939"
+    },
+    {
+      "name": "assets/business/assets/index-B1pxG0IK.js",
+      "bytes": 640500,
+      "sha256": "c6bdf169ed4cdcc04014b08d831a2d5edfe42ec090fe289a00aed768f75089e7"
+    },
+    {
+      "name": "assets/business/assets/index-Cb2uTrXd.css",
+      "bytes": 85201,
+      "sha256": "9484fe535a529a075936556452f3afc56339541d515a1a55a43631ed4a46426d"
+    },
+    {
+      "name": "assets/business/garage-dashboard.svg",
+      "bytes": 3592,
+      "sha256": "4e94b150645985426211799f76f1b97fd9b323d878727d84bb9805cd2edef65c"
+    },
+    {
+      "name": "assets/business/icon.svg",
+      "bytes": 209,
+      "sha256": "98ceeebdab87d48382ecf4f48ee30a8ce75eb45f7db2b8a59013bed5be4da7cf"
+    },
+    {
+      "name": "assets/business/index.html",
+      "bytes": 610,
+      "sha256": "8b7b834ba2012ef6c6919602c61a77b4669862f4f4efdd8f2b328323814a18e9"
+    },
+    {
+      "name": "assets/business/manifest.webmanifest",
+      "bytes": 294,
+      "sha256": "c17f6cfb117a86cd473cd1c5740baf708dcef52eb9ba8de78043ca08f4a014cf"
+    },
+    {
+      "name": "assets/business/offline.css",
+      "bytes": 613,
+      "sha256": "8abc08b5a13d333009f0dd56e998c0eb42fd8a8ff289903748be0dd9232c4007"
+    },
+    {
+      "name": "assets/business/offline.html",
+      "bytes": 1204,
+      "sha256": "bd68bbc586fa3eb31f2c921ce4f2fcf5fffb16bcccb648773d7653cf7877f59d"
+    },
+    {
+      "name": "assets/business/offline.js",
+      "bytes": 583,
+      "sha256": "882e087afe01dba6f07c6c5592ae7391fc260ebb907cbf81c05b4d7e58a30d06"
+    },
+    {
+      "name": "assets/business/sw.js",
+      "bytes": 903,
+      "sha256": "d99e98ab55209480f5482d94aed7fb4f9bfcd357febe42e510149650e4dc7d4a"
+    }
+  ]
+}

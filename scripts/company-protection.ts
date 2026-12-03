@@ -15,6 +15,7 @@ const rootDirectory = dirname(scriptDirectory);
 const policySchema = z.object({
   version: z.literal(1), companyDirectory: z.string(), archiveDirectory: z.string(),
   certificate: z.string(), postgresBin: z.string(), openssl: z.string(),
+  powershell: z.string().optional(),
   intervalMinutes: z.number().int().min(5).max(1440),
   staleMinutes: z.number().int().min(10).max(10080),
   timeoutMinutes: z.number().int().min(1).max(180),
@@ -81,7 +82,14 @@ const inside = (parent: string, child: string) => { const r = relative(parent, c
 const protectionDirectory = (policy: ProtectionPolicy) => join(policy.companyDirectory, 'protection');
 const statePath = (policy: ProtectionPolicy) => join(protectionDirectory(policy), 'status.json');
 const lockPath = (policy: ProtectionPolicy) => join(protectionDirectory(policy), 'run.lock');
-async function json(file: string, fallback: unknown) { try { return JSON.parse(await readFile(file, 'utf8')); } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return fallback; throw Error('PRIVATE_STATE_UNREADABLE'); } }
+async function json(file: string, fallback: unknown) {
+  try { return JSON.parse(await readFile(file, 'utf8')); }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return fallback;
+    // eslint-disable-next-line preserve-caught-error -- A parser cause can contain protected configuration contents.
+    throw Error('PRIVATE_STATE_UNREADABLE');
+  }
+}
 async function atomicJson(file: string, value: unknown) {
   const temporary = file + '.' + randomUUID() + '.tmp';
   await writeFile(temporary, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
@@ -108,6 +116,10 @@ async function protectedDirectory(directory: string) {
 export async function configureProtection(input: ProtectionPolicy) {
   const policy = policySchema.parse(input);
   for (const key of ['companyDirectory', 'certificate', 'postgresBin', 'openssl'] as const) policy[key] = await safeLocalPath(policy[key]);
+  if (policy.powershell) {
+    policy.powershell = await safeLocalPath(policy.powershell);
+    if (!(await lstat(policy.powershell)).isFile()) throw Error('POWERSHELL_EXECUTABLE_REQUIRED');
+  }
   policy.archiveDirectory = await safeLocalPath(policy.archiveDirectory, true);
   if (inside(policy.companyDirectory, policy.archiveDirectory) || inside(policy.archiveDirectory, policy.companyDirectory)) throw Error('SEPARATE_ARCHIVE_DIRECTORY_REQUIRED');
   await safeLocalPath(join(policy.companyDirectory, 'application.env'));
@@ -122,13 +134,18 @@ export async function loadProtection(companyDirectory: string) {
   const policy = policySchema.parse(await json(await safeLocalPath(join(directory, 'protection/policy.json')), null));
   if (resolve(policy.companyDirectory) !== directory) throw Error('WRONG_COMPANY_POLICY');
   for (const key of ['archiveDirectory', 'certificate', 'postgresBin', 'openssl'] as const) await safeLocalPath(policy[key]);
+  if (policy.powershell) {
+    await safeLocalPath(policy.powershell);
+    if (!(await lstat(policy.powershell)).isFile()) throw Error('POWERSHELL_EXECUTABLE_REQUIRED');
+  }
   await safeLocalPath(protectionDirectory(policy));
   return policy;
 }
 async function commandBackup(policy: ProtectionPolicy, output: string) {
   await execute(process.execPath, [join(scriptDirectory, 'company-recovery.mjs'), 'backup', policy.companyDirectory, policy.certificate, output], {
     cwd: rootDirectory, windowsHide: true, timeout: policy.timeoutMinutes * 60000, maxBuffer: 1024 * 1024,
-    env: { ...process.env, PATH: policy.postgresBin + ';' + process.env.PATH, OPENSSL_BIN: policy.openssl },
+    env: { ...process.env, PATH: policy.postgresBin + ';' + process.env.PATH, OPENSSL_BIN: policy.openssl,
+      ...(policy.powershell ? { POWERSHELL_BIN: policy.powershell } : {}) },
   });
 }
 export async function reconcileProtection(policy: ProtectionPolicy): Promise<Differences> {
@@ -230,6 +247,7 @@ export async function runProtection(policy: ProtectionPolicy, action: 'run' | 'c
       }
       const other = await json(lockPath(policy), null);
       if (!other && Date.now() < deadline) continue;
+      // eslint-disable-next-line preserve-caught-error -- Expected lock contention is a domain state; keep private filesystem errors redacted.
       if (other?.action !== 'check' || !deps.alive(other.pid) || Date.now() >= deadline) throw Error('PROTECTION_LOCKED');
       await delay(250);
       }
@@ -274,8 +292,8 @@ async function main() {
   if (process.platform !== 'win32') throw Error('WINDOWS_REQUIRED');
   const [action, directory, ...args] = process.argv.slice(2);
   if (action === 'configure') {
-    const [archiveDirectory, certificate, postgresBin, openssl, interval = '15', stale = '40', locale = 'fr'] = args;
-    await configureProtection({ version: 1, companyDirectory: directory, archiveDirectory, certificate, postgresBin, openssl, intervalMinutes: Number(interval), staleMinutes: Number(stale), timeoutMinutes: 20, locale: locale as ProtectionPolicy['locale'] });
+    const [archiveDirectory, certificate, postgresBin, openssl, interval = '15', stale = '40', locale = 'fr', powershell] = args;
+    await configureProtection({ version: 1, companyDirectory: directory, archiveDirectory, certificate, postgresBin, openssl, ...(powershell ? { powershell } : {}), intervalMinutes: Number(interval), staleMinutes: Number(stale), timeoutMinutes: 20, locale: locale as ProtectionPolicy['locale'] });
     console.log(JSON.stringify({ configured: true, scheduled: false })); return;
   }
   const policy = await loadProtection(directory);

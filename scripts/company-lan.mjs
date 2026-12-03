@@ -50,7 +50,7 @@ const handle=(request,response)=>{
   request.on('aborted',()=>forwarded.destroy());
   request.pipe(forwarded);
 };
-const servers=[address,'127.0.0.1'].map(host=>createServer(tls,handle));
+const servers=[address,'127.0.0.1'].map(()=>createServer(tls,handle));
 try{
   for(let index=0;index<servers.length;index++)await new Promise((ok,fail)=>{
     servers[index].once('error',fail);
