@@ -38,6 +38,7 @@ type License = {
   termsVersion: string;
   proof: string;
   internalDisplayPermitted: boolean;
+  offlineDisplayPermitted: boolean;
   publicDisplayPermitted: boolean;
   attributionText: string;
   territory: string;
@@ -672,6 +673,7 @@ export function MediaLicenseManager({ onSaved = () => {} }: { onSaved?: () => vo
       termsVersion: '',
       proof: '',
       internalDisplayPermitted: true,
+      offlineDisplayPermitted: false,
       publicDisplayPermitted: false,
       attributionText: '',
       territory: 'MA',
@@ -697,6 +699,7 @@ export function MediaLicenseManager({ onSaved = () => {} }: { onSaved?: () => vo
       termsVersion: body.termsVersion,
       proof: body.proof,
       internalDisplayPermitted: body.internalDisplayPermitted,
+      offlineDisplayPermitted: body.offlineDisplayPermitted,
       publicDisplayPermitted: body.publicDisplayPermitted,
       attributionText: body.attributionText,
       territory: body.territory,
@@ -802,9 +805,16 @@ export function MediaLicenseManager({ onSaved = () => {} }: { onSaved?: () => vo
                 <input
                   type="checkbox"
                   checked={form.internalDisplayPermitted}
-                  onChange={(e) => setForm({ ...form, internalDisplayPermitted: e.target.checked })}
+                  onChange={(e) => setForm({ ...form, internalDisplayPermitted: e.target.checked,
+                    offlineDisplayPermitted: e.target.checked && form.offlineDisplayPermitted })}
                 />
                 {t('internalDisplay')}
+              </label>
+              <label className="checkbox">
+                <input type="checkbox" checked={form.offlineDisplayPermitted ?? false}
+                  disabled={!form.internalDisplayPermitted}
+                  onChange={e=>setForm({...form,offlineDisplayPermitted:e.target.checked})}/>
+                {t('offlineImagePermission')}
               </label>
               {['owner', 'manager'].includes(user.role) && (
                 <label className="checkbox">

@@ -83,6 +83,9 @@ try{
  }
  if($Action -eq 'Status'){& $node --import=tsx scripts/company-local.mjs status $privateDir;Confirm-Exit 'Status';return}
  if($Action -eq 'Stop'){
+  if(Test-Path -LiteralPath (Join-Path $privateDir 'android.json')){
+   & (Join-Path $PSScriptRoot 'company-android.ps1') -Action Stop -Directory $privateDir
+  }
   & $node --import=tsx scripts/company-local.mjs stop $privateDir;Confirm-Exit 'Stop company';
   & $pgctl -D $cluster -m fast -w stop;Confirm-Exit 'Stop dedicated PostgreSQL';return
  }
@@ -95,4 +98,8 @@ try{
  }
  if($Action -in @('Install','Update')){ & npm.cmd run build;Confirm-Exit 'Build business application' }
  Start-Business
+ if(Test-Path -LiteralPath (Join-Path $privateDir 'android.json')){
+  try{& (Join-Path $PSScriptRoot 'company-android.ps1') -Action Start -Directory $privateDir}
+  catch{Write-Warning 'Business is online. Android access needs a connection check using company-android.ps1 Prepare and Start.'}
+ }
 }finally {Pop-Location}

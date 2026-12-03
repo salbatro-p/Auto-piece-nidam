@@ -20,6 +20,7 @@ export const licenseSchema = z
     termsVersion: z.string().trim().min(1).max(200),
     proof: z.string().trim().min(10).max(4000),
     internalDisplayPermitted: z.boolean(),
+    offlineDisplayPermitted: z.boolean().default(false),
     publicDisplayPermitted: z.boolean(),
     attributionText: z.string().max(500).default(''),
     territory: z.string().min(2).max(100).default('MA'),
@@ -45,6 +46,7 @@ export async function licenseFor(c: PoolClient | Pool, actor: Actor, id: string,
   return row;
 }
 async function validate(c: PoolClient, actor: Actor, d: z.infer<typeof licenseSchema>) {
+  if (d.offlineDisplayPermitted && !d.internalDisplayPermitted) throw new DomainError('MEDIA_RIGHTS_BLOCKED', 409);
   if (d.publicDisplayPermitted && (!d.internalDisplayPermitted || !['owner', 'manager'].includes(actor.role)))
     throw new DomainError('FORBIDDEN', 403);
   if (d.sourceType !== 'COMPANY' && !d.sourceId) throw new DomainError('SOURCE_RIGHTS_REQUIRED', 409);
@@ -63,7 +65,7 @@ export async function createMediaLicense(c: PoolClient, actor: Actor, d: z.infer
   await validate(c, actor, d);
   return (
     await c.query(
-      `INSERT INTO media_source_licenses(org_id,source_id,source_type,name,terms_version,proof,internal_display_permitted,public_display_permitted,attribution_text,territory,restrictions,expires_at,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id,version`,
+      `INSERT INTO media_source_licenses(org_id,source_id,source_type,name,terms_version,proof,internal_display_permitted,public_display_permitted,attribution_text,territory,restrictions,expires_at,created_by,offline_display_permitted) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id,version`,
       [
         actor.org_id,
         d.sourceId ?? null,
@@ -78,6 +80,7 @@ export async function createMediaLicense(c: PoolClient, actor: Actor, d: z.infer
         d.restrictions,
         d.expiresAt,
         actor.id,
+        d.offlineDisplayPermitted,
       ],
     )
   ).rows[0];
@@ -89,7 +92,7 @@ export function registerMediaPolicies(app: FastifyInstance, pool: Pool) {
     return {
       items: (
         await pool.query(
-          `SELECT id,name,source_id AS "sourceId",source_type AS "sourceType",terms_version AS "termsVersion",proof,internal_display_permitted AS "internalDisplayPermitted",public_display_permitted AS "publicDisplayPermitted",attribution_text AS "attributionText",territory,restrictions,expires_at AS "expiresAt",revoked_at AS "revokedAt",version FROM media_source_licenses WHERE org_id=$1 ORDER BY created_at DESC LIMIT 1000`,
+          `SELECT id,name,source_id AS "sourceId",source_type AS "sourceType",terms_version AS "termsVersion",proof,internal_display_permitted AS "internalDisplayPermitted",offline_display_permitted AS "offlineDisplayPermitted",public_display_permitted AS "publicDisplayPermitted",attribution_text AS "attributionText",territory,restrictions,expires_at AS "expiresAt",revoked_at AS "revokedAt",version FROM media_source_licenses WHERE org_id=$1 ORDER BY created_at DESC LIMIT 1000`,
           [actor.org_id],
         )
       ).rows,
@@ -116,7 +119,7 @@ export function registerMediaPolicies(app: FastifyInstance, pool: Pool) {
         ])
       ).rows[0];
       const result = await c.query(
-        `UPDATE media_source_licenses SET source_id=$3,source_type=$4,name=$5,terms_version=$6,proof=$7,internal_display_permitted=$8,public_display_permitted=$9,attribution_text=$10,territory=$11,restrictions=$12,expires_at=$13,revoked_at=CASE WHEN $14 THEN COALESCE(revoked_at,now()) ELSE NULL END,version=version+1 WHERE id=$1 AND org_id=$2 AND version=$15 RETURNING id,version`,
+        `UPDATE media_source_licenses SET source_id=$3,source_type=$4,name=$5,terms_version=$6,proof=$7,internal_display_permitted=$8,public_display_permitted=$9,attribution_text=$10,territory=$11,restrictions=$12,expires_at=$13,revoked_at=CASE WHEN $14 THEN COALESCE(revoked_at,now()) ELSE NULL END,offline_display_permitted=$16,version=version+1 WHERE id=$1 AND org_id=$2 AND version=$15 RETURNING id,version`,
         [
           id,
           actor.org_id,
@@ -133,6 +136,7 @@ export function registerMediaPolicies(app: FastifyInstance, pool: Pool) {
           d.expiresAt,
           d.revoked,
           d.version,
+          d.offlineDisplayPermitted,
         ],
       );
       if (!result.rowCount) throw new DomainError('EDIT_CONFLICT', 409);

@@ -35,6 +35,82 @@ const evidencePath = 'docs/evidence/api-integration.json';
 test('Stock quality protects reserved units, return bins and legacy physical reconciliation',
   ()=>measured('STOCK-QUALITY',()=>stockQualityCases({owner,sales,warehouse,pool,counter,request,product})));
 
+test('Offline password confirmation checks the current session without rotating or exposing its credentials',async()=>{
+  const before=(await request(owner,'GET','/api/me')).json();
+  assert.equal((await app.inject({method:'POST',url:'/api/auth/verify-password',payload:{password:process.env.DEMO_PASSWORD}})).statusCode,401);
+  assert.equal((await app.inject({method:'POST',url:'/api/auth/verify-password',headers:{cookie:owner.cookie},payload:{password:process.env.DEMO_PASSWORD}})).statusCode,403);
+  const confirmed=await request(owner,'POST','/api/auth/verify-password',{password:process.env.DEMO_PASSWORD});
+  assert.equal(confirmed.statusCode,200,confirmed.body);
+  assert.deepEqual(confirmed.json(),{valid:true});
+  assert.equal(confirmed.headers['set-cookie'],undefined);
+  assert.equal((await request(owner,'POST','/api/auth/verify-password',{password:'wrong offline password'})).statusCode,401);
+  const after=(await request(owner,'GET','/api/me')).json();
+  assert.equal(after.user.id,before.user.id);
+  assert.equal(after.csrfToken,before.csrfToken);
+});
+
+test('Offline receipt browsing retains exact saved amounts and warehouse authorization',async()=>{
+  const part=await product(4);
+  const counterSale=await request(owner,'POST','/api/sales',{warehouseId:counter,lines:[{productId:part.id,quantity:1}],locale:'ar'});
+  assert.equal(counterSale.statusCode,200,counterSale.body);
+  const receive=await request(owner,'POST','/api/inventory/receipts',{productId:part.id,warehouseId:depot,quantity:2,unit:'PCS',reference:'OFFLINE-'+randomUUID()});
+  assert.equal(receive.statusCode,200,receive.body);
+  const depotSale=await request(owner,'POST','/api/sales',{warehouseId:depot,lines:[{productId:part.id,quantity:1}],locale:'fr'});
+  assert.equal(depotSale.statusCode,200,depotSale.body);
+  const url='/api/offline/sales?afterId=00000000-0000-0000-0000-000000000000';
+  assert.equal((await app.inject({url})).statusCode,401);
+  assert.equal((await request(curator,'GET',url)).statusCode,403);
+  const records=await request(sales,'GET',url);
+  assert.equal(records.statusCode,200,records.body);
+  const rows=records.json().items;
+  assert.ok(rows.some((sale:any)=>sale.id===counterSale.json().id));
+  assert.ok(!rows.some((sale:any)=>sale.id===depotSale.json().id));
+  const receipt=rows.find((sale:any)=>sale.id===counterSale.json().id);
+  const original=(await request(owner,'GET','/api/sales/'+receipt.id)).json();
+  for(const field of ['id','totalMinor','taxMinor','subtotalMinor','createdAt','taxConfigured'])
+    assert.equal(receipt[field],original[field]);
+  assert.deepEqual(receipt.lines,original.lines);
+  const next=(await request(sales,'GET','/api/offline/sales?afterId='+rows[rows.length-1].id)).json();
+  assert.deepEqual(next.items,[]);
+});
+
+test('Offline photographs require an explicit current permission and retain attribution and expiry',async()=>{
+  const p=await product(0,{manufacturerPartNo:'OFFLINE-PHOTO'});
+  for(const allowed of [false,true]){
+    const until=new Date(Date.now()+3600000).toISOString();
+    const licenseBody={name:'Offline synthetic photo '+allowed,sourceType:'COMPANY',termsVersion:'Offline QA',
+      proof:'Original synthetic pixel test fixture. Internal encrypted offline use explicitly reviewed.',
+      internalDisplayPermitted:true,offlineDisplayPermitted:allowed,publicDisplayPermitted:false,
+      attributionText:'QA fixture author',expiresAt:until};
+    const license=await request(owner,'POST','/api/media/licenses',licenseBody);
+    assert.equal(license.statusCode,200,license.body);
+    const bytes=await sharp({create:{width:480,height:360,channels:3,background:allowed?'#72468f':'#72478f'}}).png().toBuffer();
+    const staged=await request(owner,'POST','/api/media/stage',{productId:p.id,kind:'COMPANY_ORIGINAL_PHOTO',sku:p.data.sku,
+      manufacturerBrand:p.data.brand,manufacturerPartNumber:'OFFLINE-PHOTO',licenseId:license.json().id,mime:'image/png',
+      data:bytes.toString('base64'),applicability:{},viewAngle:'Synthetic offline test'});
+    assert.equal(staged.statusCode,200,staged.body);
+    const id=staged.json().id;
+    assert.equal((await request(owner,'GET','/api/media/'+id+'?size=thumbnail&offline=true')).statusCode,409);
+    const review=await request(owner,'POST','/api/media/'+id+'/review',{version:1,state:'APPROVED_INTERNAL',
+      note:'Original fixture reviewed for exact test reference and recorded rights.',physicalMatchConfirmed:true,applicabilityConfirmed:true});
+    assert.equal(review.statusCode,200,review.body);
+    const offline=await request(sales,'GET','/api/media/'+id+'?size=thumbnail&offline=true');
+    assert.equal(offline.statusCode,allowed?200:409);
+    if(allowed){
+      assert.equal(offline.headers['x-autoparts-offline-allowed'],'1');
+      assert.equal(offline.headers['x-autoparts-offline-until'],until);
+      assert.equal(decodeURIComponent(String(offline.headers['x-autoparts-attribution'])),'QA fixture author');
+      assert.equal((await request(owner,'GET','/api/media/'+id+'?size=source&offline=true')).statusCode,409);
+      assert.equal((await request(owner,'POST','/api/media/licenses/'+license.json().id+'/update',{...licenseBody,version:1,revoked:true})).statusCode,200);
+      assert.equal((await request(sales,'GET','/api/media/'+id+'?size=thumbnail&offline=true')).statusCode,409);
+    }
+  }
+  const invalid=await request(owner,'POST','/api/media/licenses',{name:'Invalid offline grant',sourceType:'COMPANY',
+    termsVersion:'QA',proof:'Synthetic policy check only.',internalDisplayPermitted:false,offlineDisplayPermitted:true,publicDisplayPermitted:false});
+  assert.equal(invalid.json().code,'MEDIA_RIGHTS_BLOCKED');
+  assert.equal((await balance(p.id)).on_hand,0);
+});
+
 test('Stock aging uses scoped opening stock, recent sales and current availability', async () => {
   const location = await pool.query(
     'INSERT INTO warehouses(org_id,code,name) VALUES($1,$2,$3) RETURNING id',

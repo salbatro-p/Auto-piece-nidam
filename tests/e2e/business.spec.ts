@@ -78,7 +78,7 @@ for (const viewport of [
   });
 }
 
-test('I18N-01 tablet mid-sale language changes and lost response produce exactly one sale', async ({
+for (const lostResponse of ['transport','truncated-json'] as const) test(`I18N-01 tablet mid-sale language changes and ${lostResponse} response loss produce exactly one sale`, async ({
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -111,7 +111,8 @@ test('I18N-01 tablet mid-sale language changes and lost response produce exactly
     if (writes === 1) {
       expect(response.ok()).toBe(true);
       committed = await response.json();
-      await route.abort('connectionreset');
+      if(lostResponse==='transport')await route.abort('connectionreset');
+      else await route.fulfill({status:200,contentType:'application/json',body:'{"id":'});
     } else await route.fulfill({ response });
   });
   await page.getByTestId('sale-submit').click();
@@ -144,6 +145,12 @@ test('I18N-01 tablet mid-sale language changes and lost response produce exactly
     await expect(page.getByTestId('receipt-date')).toHaveText(expectedDate);
     await expect(page.getByTestId('receipt-date')).toHaveAttribute('datetime', savedSale.createdAt);
     await capture(page, `tablet-receipt-${locale}`, testInfo);
+    await page.emulateMedia({media:'print'});
+    await expect(page.getByTestId('receipt')).toBeVisible();
+    await expect(page.getByTestId('receipt-total')).toBeVisible();
+    await expect(page.locator('.app-layout')).toBeHidden();
+    await page.pdf({path:`docs/evidence/tablet-receipt-${locale}.pdf`,format:'A4',printBackground:true});
+    await page.emulateMedia({media:'screen'});
     const viewport=page.viewportSize()!;
     await page.setViewportSize({width:320,height:700});
     const amounts=page.getByTestId('receipt').locator('.receipt-line > bdi, .total-row > bdi, .receipt-total strong:last-child > bdi');

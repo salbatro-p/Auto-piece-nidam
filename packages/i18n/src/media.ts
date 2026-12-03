@@ -1,5 +1,6 @@
 // Authored application strings; qualified linguistic review remains a release gate.
 export const mediaMessages = {
+  offlineImagePermission: ['Permit encrypted offline copies on company devices, when the source terms allow it', 'Autoriser les copies hors connexion chiffrées sur les appareils de l’entreprise, si la licence le permet', 'السماح بنسخ مشفّرة بلا اتصال على أجهزة الشركة إذا كانت شروط المصدر تسمح بذلك'],
   all: ['All', 'Tous', 'الكل'],
   imageBulk: ['Import photo batch', 'Importer un lot de photos', 'استيراد مجموعة صور'],
   imageZip: ['Photo ZIP archive', 'Archive ZIP des photos', 'أرشيف صور ZIP'],

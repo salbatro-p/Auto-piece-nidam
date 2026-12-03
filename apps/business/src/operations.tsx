@@ -1,4 +1,5 @@
 import './dashboard-overview.css';
+import { createPortal } from 'react-dom';
 import {ReferenceStudio} from './reference-studio';
 import { TranslationReviewer } from './catalog-admin';
 import { AssortmentPicker } from './assortment';
@@ -1044,7 +1045,8 @@ export function ProductEditor({
 export function Receipt({ sale, onClose }: { sale: Sale; onClose: () => void }) {
   const { t, locale, user } = useApp();
   const createdAt = sale.createdAt ?? sale.created_at;
-  return (
+  // Printing hides the workspace. Keep the receipt outside that hidden ancestor.
+  return createPortal(
     <Modal title={t('receipt')} onClose={onClose}>
       <article
         className="receipt-paper"
@@ -1110,7 +1112,7 @@ export function Receipt({ sale, onClose }: { sale: Sale; onClose: () => void }) 
         <Printer size={18} />
         {t('print')}
       </button>
-    </Modal>
+    </Modal>, document.body
   );
 }
 

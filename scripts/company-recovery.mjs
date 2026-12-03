@@ -4,12 +4,15 @@ import {createHash,randomUUID} from 'node:crypto';
 import {join,relative,dirname,resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {parseEnv} from 'node:util';
+import {fileURLToPath} from 'node:url';
 import pg from 'pg';
 
 const [action,...args]=process.argv.slice(2);
 const win=process.platform==='win32';
 if(!win)throw Error('This command targets Windows. See SHOP_NETWORK_HANDOFF.md for Linux.');
 const ssl=process.env.OPENSSL_BIN || 'openssl.exe';
+const androidFiles=['android-ca.crt','android-ca.key','gateway.crt','gateway.key','android-release.p12'];
+const androidRecovery=fileURLToPath(new URL('./android-recovery.ps1',import.meta.url));
 function run(bin,argv,env=process.env,interactive=false){
   try{return execFileSync(bin,argv,{env,windowsHide:true,encoding:'utf8',maxBuffer:64*1024*1024,stdio:interactive ? ['inherit','pipe','inherit'] : ['ignore','pipe','pipe']});}
   catch{throw Error(bin+' failed. Check the selected paths, rights and private configuration.');}
@@ -44,6 +47,13 @@ if(action==='backup' && args.length===3){
   const db=databaseURL(settings);const media=resolve(parseEnv(settings).MEDIA_STORAGE_DIR);
   postgres('pg_dump.exe',db,['-Fc','--no-owner','--no-acl','-d',decodeURIComponent(db.pathname.slice(1)),'-f',join(payload,'database.dump')]);
   for(const name of ['application.env','localhost.crt','localhost.key','company.json'])await copyFile(join(privateDir,name),join(payload,name));
+  const androidPresent=await Promise.all(androidFiles.map(async name=>{try{await stat(join(privateDir,name));return true}catch(e){if(e.code==='ENOENT')return false;throw e}}));
+  if(androidPresent.some(Boolean)){
+   if(!androidPresent.every(Boolean))throw Error('Incomplete Android key material cannot be backed up');
+   for(const name of androidFiles)await copyFile(join(privateDir,name),join(payload,name));
+   try{await copyFile(join(privateDir,'android.json'),join(payload,'android.json'));}catch(e){if(e.code!=='ENOENT')throw e;}
+   run('pwsh',['-NoProfile','-File',androidRecovery,'-Action','Export','-Directory',privateDir,'-Payload',join(payload,'android-recovery.json')]);
+  }
   await mkdir(join(payload,'media'));
   for(const e of await readdir(media,{withFileTypes:true})){
    if(!e.isDirectory()||!/^[a-f0-9]{64}$/.test(e.name))throw Error('Unexpected media directory');
@@ -74,7 +84,7 @@ if(action==='backup' && args.length===3){
    const tar=join(tmp,'decrypted.tar');
    const passin=process.env.AUTOPARTS_RECOVERY_PASSPHRASE ? ['-passin','env:AUTOPARTS_RECOVERY_PASSPHRASE'] : [];
    run(ssl,['cms','-decrypt','-binary','-inform','DER','-in',archive,'-recip',cert,'-inkey',key,...passin,'-out',tar],process.env,passin.length===0);
-   const allowed=/^(?:\.|(?:checksums\.json|application\.env|database\.dump|localhost\.(?:crt|key)|company\.json)|media(?:\/[0-9a-f]{64}(?:\/(?:source|display|thumbnail)\.webp)?)?)$/;
+   const allowed=/^(?:\.|(?:checksums\.json|application\.env|database\.dump|localhost\.(?:crt|key)|company\.json|android-ca\.(?:crt|key)|gateway\.(?:crt|key)|android-release\.p12|android(?:-recovery)?\.json)|media(?:\/[0-9a-f]{64}(?:\/(?:source|display|thumbnail)\.webp)?)?)$/;
    for(const line of run('tar.exe',['-tf',tar]).trim().split(/\r?\n/)){if(!allowed.test(line.replace(/^\.\//,'').replace(/\/$/,'')||'.'))throw Error('Unexpected backup member');}
    if(run('tar.exe',['-tvf',tar]).trim().split(/\r?\n/).some(line=>!['d','-'].includes(line[0])))throw Error('Unsupported archive object');
    const payload=join(tmp,'data');await mkdir(payload);run('tar.exe',['-xf',tar,'-C',payload]);
@@ -88,6 +98,12 @@ if(action==='backup' && args.length===3){
    postgres('pg_restore.exe',admin,['--single-transaction','--exit-on-error','--no-owner','--no-acl','--role',role,'-d',name,join(payload,'database.dump')]);
    const {cp}=await import('node:fs/promises');await cp(join(payload,'media'),join(newDir,'media'),{recursive:true,force:false});
    for(const f of ['localhost.crt','localhost.key','company.json'])await copyFile(join(payload,f),join(newDir,f));
+   if(expected['android-recovery.json']){
+    if(!androidFiles.every(name=>expected[name]))throw Error('Incomplete Android recovery material');
+    for(const name of androidFiles)await copyFile(join(payload,name),join(newDir,name));
+    if(expected['android.json'])await copyFile(join(payload,'android.json'),join(newDir,'android.json'));
+    run('pwsh',['-NoProfile','-File',androidRecovery,'-Action','Import','-Directory',newDir,'-Payload',join(payload,'android-recovery.json')]);
+   }else if(androidFiles.some(name=>expected[name]))throw Error('Missing Android recovery password envelope');
    src.hostname=admin.hostname;src.port=admin.port;src.pathname='/'+name;
    const env=raw.replace(/^DATABASE_URL=.*$/m,'DATABASE_URL='+src.href).replace(/^MEDIA_STORAGE_DIR=.*$/m,'MEDIA_STORAGE_DIR='+join(newDir,'media').replaceAll('\\','/'));
    await writeFile(join(newDir,'application.env'),env,{flag:'wx'});
