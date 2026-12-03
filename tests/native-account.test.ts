@@ -1,0 +1,26 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { api, ApiError, lockNativeCopy } from '../apps/business/src/api.js';
+
+test('Android copies survive network failures and require confirmed logout or session rejection to clear', async () => {
+  const previousWindow = globalThis.window, previousFetch = globalThis.fetch;
+  let cleared = 0, locked = 0;
+  globalThis.window = { AutoPartsNative: { signedOut: () => { cleared++; }, locked: () => { locked++; } }, dispatchEvent: () => true } as unknown as Window & typeof globalThis;
+  try {
+    globalThis.fetch = async () => { throw Error('Simulated lost connection'); };
+    await assert.rejects(api('/me'), (error: unknown) => error instanceof ApiError && error.code === 'NETWORK_ERROR');
+    assert.equal(cleared, 0, 'offline startup must retain the last complete copy');
+    globalThis.fetch = async () => new Response(JSON.stringify({ code: 'INVALID_CREDENTIALS' }), { status: 401 });
+    await assert.rejects(api('/auth/login', { method: 'POST', body: {} }));
+    assert.equal(cleared, 0, 'a mistyped login is not a confirmed session revocation');
+    await assert.rejects(api('/me'));
+    assert.equal(cleared, 1, 'a real unauthorized response invalidates saved company access');
+    globalThis.fetch = async () => new Response('{}');
+    lockNativeCopy();
+    assert.equal(locked, 1); assert.equal(cleared, 1, 'local lock preserves encrypted records');
+    await api('/auth/logout', { method: 'POST', body: {} });
+    assert.equal(cleared, 2, 'confirmed logout clears the native copy');
+    globalThis.window = { dispatchEvent: () => true } as unknown as Window & typeof globalThis;
+    await assert.doesNotReject(api('/me'), 'ordinary browsers need no native bridge');
+  } finally { globalThis.fetch = previousFetch; globalThis.window = previousWindow; }
+});

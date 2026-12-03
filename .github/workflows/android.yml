@@ -1,0 +1,41 @@
+name: Android package checks
+on: [push, pull_request, workflow_dispatch]
+permissions: { contents: read }
+jobs:
+  compile:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24.16.0, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: npm ci
+      - name: Prepare Android SDK
+        shell: pwsh
+        run: |
+          & "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" 'platforms;android-34' 'build-tools;34.0.0'
+          if($LASTEXITCODE -ne 0){throw 'Android SDK preparation failed'}
+      - name: Compile and verify with disposable CI signing material
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path .local/android-ci | Out-Null
+          $env:AUTOPARTS_APK_KEY_PASS=[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(40))
+          try{
+            & "$env:JAVA_HOME/bin/keytool.exe" -genkeypair -alias autoparts -keyalg RSA -keysize 3072 -validity 2 -dname 'CN=Disposable CI only' -storetype PKCS12 -keystore .local/android-ci/signing.p12 -storepass:env AUTOPARTS_APK_KEY_PASS -keypass:env AUTOPARTS_APK_KEY_PASS
+            if($LASTEXITCODE -ne 0){throw 'Disposable CI signing setup failed'}
+            & "$env:JAVA_HOME/bin/keytool.exe" -exportcert -rfc -alias autoparts -keystore .local/android-ci/signing.p12 -storepass:env AUTOPARTS_APK_KEY_PASS -file .local/android-ci/public.pem
+            if($LASTEXITCODE -ne 0){throw 'Disposable public certificate export failed'}
+            ./scripts/build-business-android.ps1 -Server https://192.0.2.1:4288 -CompanyCertificate .local/android-ci/public.pem -SigningKey .local/android-ci/signing.p12 -OutputDirectory .local/android-ci-build -Jdk $env:JAVA_HOME -Sdk $env:ANDROID_HOME
+            ./scripts/test-business-android.ps1 -BuildDirectory .local/android-ci-build -SigningKey .local/android-ci/signing.p12 -CompileOnly -Jdk $env:JAVA_HOME -Sdk $env:ANDROID_HOME
+          }finally{Remove-Item Env:AUTOPARTS_APK_KEY_PASS -ErrorAction SilentlyContinue}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-compilation-evidence-no-company-keys
+          path: |
+            .local/android-ci-build/build-result.json
+            .local/android-ci-build/signature-verification.txt
+            .local/android-ci-build/package-verification.txt
+            .local/android-ci-build/verification/signature-verification.txt
+          retention-days: 14

@@ -19,6 +19,7 @@ final class SyncEngine {
         void finished(JSONObject metadata);
         void failed(String reason);
         default void diagnostic(String stage, String exceptionType) {}
+        default void invalidated() {}
     }
     static final class SignedOut extends IOException {}
     static final class PasswordRejected extends IOException {}
@@ -115,6 +116,8 @@ final class SyncEngine {
                 throw new SignedOut();
             }
             if(status!=200)throw new IOException("Password verification failed");
+            JSONObject verified=new JSONObject(new String(read(connection,4096),StandardCharsets.UTF_8));
+            if(!verified.optBoolean("valid"))throw new IOException("Password verification failed");
         }finally{connection.disconnect();}
     }
     private int pages(String kind, String endpoint) throws Exception {
@@ -204,6 +207,7 @@ final class SyncEngine {
                 || !origin.equals(old.optString("origin")) || !profile.optJSONArray("permissions").toString().equals(old.optString("permissions"))
                 || !profile.getJSONArray("warehouseIds").toString().equals(old.optString("warehouseIds")))) {
                 store.clear();
+                listener.invalidated();
             }
             metadata = new JSONObject().put("origin", origin).put("userId", profile.getString("id"))
                 .put("company", profile.getString("companyName")).put("permissions", profile.getJSONArray("permissions").toString())
@@ -235,11 +239,13 @@ final class SyncEngine {
             }
             listener.finished(metadata);
         } catch (Exception failure) {
-            listener.diagnostic(stage, failure.getClass().getSimpleName()
-                + (failure instanceof javax.net.ssl.SSLProtocolException ? ": " + failure.getMessage() : ""));
+            listener.diagnostic(stage, failure.getClass().getSimpleName());
             boolean expired = failure instanceof SignedOut && epoch.get() == run;
             if (expired) { epoch.incrementAndGet(); store.clear(); }
             listener.failed(expired ? "signIn" : failure instanceof PasswordRejected ? "wrongPassword" : "failed");
-        }finally{java.util.Arrays.fill(password,'\0');}
+        }finally{
+            java.util.Arrays.fill(password,'\0');
+            store.discard(generation);
+        }
     }
 }

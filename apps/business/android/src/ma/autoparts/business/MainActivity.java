@@ -46,6 +46,7 @@ public final class MainActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService downloads = Executors.newSingleThreadExecutor();
     private final ExecutorService credentials = Executors.newSingleThreadExecutor();
+    private final ExecutorService exports = Executors.newSingleThreadExecutor();
     private final AtomicInteger epoch = new AtomicInteger();
     private SharedPreferences preferences;
     private SnapshotStore snapshots;
@@ -56,12 +57,21 @@ public final class MainActivity extends Activity {
     private LinearLayout toolbar;
     private FrameLayout body;
     private TextView progress;
+    private String statusKey;
+    private String progressKind;
+    private int progressCount, progressTotal;
+    private final java.util.Map<String,Button> languageChoices = new java.util.HashMap<>();
     private OfflineScreen offline;
     private boolean syncing;
+    private boolean connectionFailed;
+    private boolean passwordPromptOpen;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest cameraRequest;
     private long offlineUnlockedAt;
     private String offlineUnlockedGeneration = "";
+    private byte[] pendingExport;
+    private int pendingExportEpoch;
+    private static final int EXPORT_LIMIT = 8 * 1024 * 1024;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -71,14 +81,19 @@ public final class MainActivity extends Activity {
         language = preferences.getString("language", "ar");
         origin = preferences.getString("origin", BuildSettings.SERVER);
         snapshots = new SnapshotStore(this);
+        if (preferences.getBoolean("offlineRevoked", false)) downloads.execute(() -> {
+            snapshots.clear();
+            preferences.edit().remove("offlineRevoked").commit();
+        });
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(IVORY);
         LinearLayout languages = new LinearLayout(this);
         languages.setPadding(dp(8),dp(4),dp(8),dp(4));
         for (String locale : new String[]{"ar","fr","en"}) {
-            languages.addView(button(locale.equals("ar") ? "العربية" : locale.equals("fr") ? "Français" : "English",
-                v -> chooseLanguage(locale)),new LinearLayout.LayoutParams(0,-2,1));
+            Button choice = button(locale.equals("ar") ? "العربية" : locale.equals("fr") ? "Français" : "English", v -> chooseLanguage(locale));
+            languageChoices.put(locale,choice);
+            languages.addView(choice,new LinearLayout.LayoutParams(0,-2,1));
         }
         toolbar = new LinearLayout(this);
         toolbar.setPadding(dp(8), dp(4), dp(8), dp(4));
@@ -106,6 +121,7 @@ public final class MainActivity extends Activity {
         offlineUnlockedAt = 0;
         offlineUnlockedGeneration = "";
         snapshots.clear();
+        statusKey = null; progressKind = null;
         drawToolbar();
         progress.setVisibility(View.GONE);
     }
@@ -138,13 +154,20 @@ public final class MainActivity extends Activity {
     }
     private void drawToolbar() {
         root.setLayoutDirection(language.equals("ar") ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        for (java.util.Map.Entry<String,Button> choice : languageChoices.entrySet()) {
+            boolean selected = choice.getKey().equals(language);
+            choice.getValue().setSelected(selected);
+            choice.getValue().setTypeface(Typeface.DEFAULT,selected ? Typeface.BOLD : Typeface.NORMAL);
+            ((GradientDrawable)choice.getValue().getBackground()).setColor(selected ? Color.rgb(239,218,166) : Color.rgb(246,243,231));
+        }
+        updateStatus();
         toolbar.removeAllViews();
         String[] labels = {word("online"), word(syncing ? "cancel" : "saveShort"), word("offlineShort"), "⋮"};
         View.OnClickListener[] actions = {v -> showOnline(), v -> synchronize(), v -> openOffline(), v -> showSettings(true)};
         for (int i = 0; i < labels.length; i++) {
             Button button = button(labels[i], actions[i]);
             if (i == 3) button.setContentDescription(word("settings"));
-            LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(0, -2, i == 3 ? 0.35f : 1);
+            LinearLayout.LayoutParams layout = new LinearLayout.LayoutParams(i == 3 ? dp(48) : 0, -2, i == 3 ? 0 : 1);
             layout.setMarginEnd(dp(4));
             toolbar.addView(button, layout);
         }
@@ -171,7 +194,7 @@ public final class MainActivity extends Activity {
     private boolean trusted(String value) {
         try {
             URI a = new URI(origin), b = new URI(value);
-            return a.getScheme().equals(b.getScheme()) && a.getHost().equalsIgnoreCase(b.getHost())
+            return b.getRawUserInfo() == null && a.getScheme().equals(b.getScheme()) && a.getHost().equalsIgnoreCase(b.getHost())
                 && (a.getPort() == -1 ? 443 : a.getPort()) == (b.getPort() == -1 ? 443 : b.getPort());
         } catch (Exception invalid) { return false; }
     }
@@ -191,7 +214,40 @@ public final class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.setBackgroundColor(IVORY);
         web.addJavascriptInterface(new NativeActions(), "AutoPartsNative");
+        web.setDownloadListener((url, userAgent, disposition, mime, length) -> {
+            if (!trusted(url)) return;
+            final int current = epoch.get();
+            exports.execute(() -> {
+                java.net.HttpURLConnection connection = null;
+                try {
+                    connection = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                    connection.setInstanceFollowRedirects(false);
+                    connection.setConnectTimeout(10000); connection.setReadTimeout(15000);
+                    String cookie = CookieManager.getInstance().getCookie(origin + "/api");
+                    if (cookie != null) connection.setRequestProperty("Cookie", cookie);
+                    if (connection.getResponseCode() != 200) throw new java.io.IOException();
+                    byte[] bytes;
+                    try (java.io.InputStream input = connection.getInputStream(); java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
+                        byte[] buffer = new byte[8192]; int size;
+                        while ((size = input.read(buffer)) != -1) {
+                            if (output.size() + size > EXPORT_LIMIT || epoch.get() != current) throw new java.io.IOException();
+                            output.write(buffer, 0, size);
+                        }
+                        bytes = output.toByteArray();
+                    }
+                    final String name = android.webkit.URLUtil.guessFileName(url, disposition, mime);
+                    ui.post(() -> {
+                        if (epoch.get() == current) offerExport(name, mime, bytes);
+                        else java.util.Arrays.fill(bytes, (byte) 0);
+                    });
+                } catch (Exception failure) { ui.post(() -> connectionMessage("exportFailed")); }
+                finally { if (connection != null) connection.disconnect(); }
+            });
+        });
         web.setWebViewClient(new WebViewClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return bundledAsset(request);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
                 if (trusted(url)) return false;
@@ -202,22 +258,35 @@ public final class MainActivity extends Activity {
             }
             @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
                 handler.cancel();
+                connectionFailed = true;
                 connectionMessage("tls");
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) connectionMessage("network");
+                if (request.isForMainFrame()) { connectionFailed = true; connectionMessage("network"); }
             }
             @Override public void onPageFinished(WebView view, String url) {
                 if (!trusted(url)) return;
-                view.evaluateJavascript("(function(){window.print=function(){AutoPartsNative.print();};"
-                    + "var cleared=false;function check(){"
+                view.evaluateJavascript("(function(){if(window.__autoPartsBound)return;window.__autoPartsBound=true;window.print=function(){AutoPartsNative.print();};"
+                    + "var blobs=new Map(),create=URL.createObjectURL.bind(URL),revoke=URL.revokeObjectURL.bind(URL);"
+                    + "URL.createObjectURL=function(b){var u=create(b);blobs.set(u,b);return u;};"
+                    + "URL.revokeObjectURL=function(u){blobs.delete(u);return revoke(u);};"
+                    + "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[download]');"
+                    + "if(!a||!a.href.startsWith('blob:'))return;e.preventDefault();function save(b){"
+                    + "if(b.size>8388608){AutoPartsNative.exportFailed();return;}var f=new FileReader();"
+                    + "f.onload=function(){AutoPartsNative.save(a.download,b.type,String(f.result).split(',')[1]);};f.readAsDataURL(b);}"
+                    + "var b=blobs.get(a.href);if(b)save(b);else fetch(a.href).then(r=>r.blob()).then(save).catch(()=>AutoPartsNative.exportFailed());},true);"
+                    + "function check(){"
+                    + "if(document.querySelector('.topbar'))AutoPartsNative.ready();"
                     + "AutoPartsNative.language(document.documentElement.lang);"
-                    + "if(document.querySelector('[data-testid=logout]'))cleared=false;"
-                    + "if(!cleared&&document.querySelector('.login-layout [data-testid=login-email]')){cleared=true;AutoPartsNative.signedOut();}"
                     + "}new MutationObserver(check).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang']});check();})()", null);
                 CookieManager.getInstance().flush();
             }
         });
+        android.webkit.ServiceWorkerController.getInstance().setServiceWorkerClient(new android.webkit.ServiceWorkerClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebResourceRequest request) { return bundledAsset(request); }
+        });
+        android.webkit.ServiceWorkerController.getInstance().getServiceWorkerWebSettings().setAllowFileAccess(false);
+        android.webkit.ServiceWorkerController.getInstance().getServiceWorkerWebSettings().setAllowContentAccess(false);
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (!trusted(view.getUrl())) return false;
@@ -247,7 +316,74 @@ public final class MainActivity extends Activity {
         });
         body.addView(web, new FrameLayout.LayoutParams(-1, -1));
     }
+    private android.webkit.WebResourceResponse bundledAsset(WebResourceRequest request) {
+        if (!request.getMethod().equals("GET") || !trusted(request.getUrl().toString())) return null;
+        String path = request.getUrl().getPath();
+        if (path == null || path.equals("/api") || path.startsWith("/api/") || path.contains("..") || path.contains("\\") || path.indexOf('\0') >= 0) return null;
+        if (path.equals("/")) path = "/index.html";
+        try {
+            java.io.InputStream data = getAssets().open("business" + path);
+            String mime = java.net.URLConnection.guessContentTypeFromName(path);
+            if (path.endsWith(".js")) mime = "application/javascript";
+            else if (path.endsWith(".css")) mime = "text/css";
+            else if (path.endsWith(".svg")) mime = "image/svg+xml";
+            else if (path.endsWith(".json") || path.endsWith(".webmanifest")) mime = "application/json";
+            else if (path.endsWith(".woff2")) mime = "font/woff2";
+            else if (path.endsWith(".woff")) mime = "font/woff";
+            java.util.Map<String,String> headers = new java.util.HashMap<>();
+            headers.put("Cache-Control","no-store"); headers.put("X-Content-Type-Options","nosniff");
+            headers.put("Referrer-Policy","same-origin"); headers.put("X-Frame-Options","DENY");
+            headers.put("Content-Security-Policy","default-src 'self'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; connect-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+            return new android.webkit.WebResourceResponse(mime == null ? "application/octet-stream" : mime,
+                mime != null && (mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") || mime.contains("svg")) ? "UTF-8" : null,
+                200,"OK",headers,data);
+        } catch (java.io.IOException missing) { return null; }
+    }
     private final class NativeActions {
+        @JavascriptInterface public void networkUnavailable() {
+            ui.post(() -> {
+                if (!trusted(web.getUrl())) return;
+                connectionFailed = true;
+                connectionMessage("network");
+                if (offline == null && snapshots.metadata() != null && !passwordPromptOpen) openOffline();
+            });
+        }
+        @JavascriptInterface public void connected() {
+            ui.post(() -> {
+                if (!trusted(web.getUrl())) return;
+                connectionFailed = false;
+                if ("network".equals(statusKey) || "tls".equals(statusKey)) {
+                    statusKey = null; progress.setVisibility(View.GONE);
+                }
+            });
+        }
+        @JavascriptInterface public void locked() {
+            ui.post(() -> {
+                if (!trusted(web.getUrl())) return;
+                offlineUnlockedAt = 0; offlineUnlockedGeneration = "";
+                if (offline != null) { offline.hideDetails(); offline.setVisibility(View.GONE); openOffline(); }
+            });
+        }
+        @JavascriptInterface public void ready() {
+            ui.post(() -> {
+                if (!trusted(web.getUrl())) return;
+                if (!"network".equals(statusKey) && !"tls".equals(statusKey)) connectionFailed = false;
+            });
+        }
+        @JavascriptInterface public void exportFailed() { ui.post(() -> connectionMessage("exportFailed")); }
+        @JavascriptInterface public void save(String name, String mime, String encoded) {
+            if (encoded == null || encoded.length() > (EXPORT_LIMIT * 4L / 3L + 8)) { exportFailed(); return; }
+            final int current = epoch.get();
+            exports.execute(() -> {
+                try {
+                    byte[] bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT);
+                    ui.post(() -> {
+                        if (epoch.get() == current && trusted(web.getUrl())) offerExport(name, mime, bytes);
+                        else java.util.Arrays.fill(bytes, (byte) 0);
+                    });
+                } catch (Exception invalid) { exportFailed(); }
+            });
+        }
         @JavascriptInterface public void language(String value) {
             if (!value.equals("ar") && !value.equals("fr") && !value.equals("en")) return;
             ui.post(() -> {
@@ -261,8 +397,13 @@ public final class MainActivity extends Activity {
             ui.post(() -> {
                 if (!trusted(web.getUrl())) return;
                 epoch.incrementAndGet();
+                discardExport();
+                preferences.edit().putBoolean("offlineRevoked", true).commit();
+                offlineUnlockedAt = 0; offlineUnlockedGeneration = "";
+                if (offline != null) showOnline();
                 downloads.execute(() -> {
                     snapshots.clear();
+                    preferences.edit().remove("offlineRevoked").commit();
                     ui.post(() -> {
                         preferences.edit().remove("offlineAttempts").remove("offlineBlocked").apply();
                         offlineUnlockedAt = 0;
@@ -281,8 +422,33 @@ public final class MainActivity extends Activity {
         }
     }
     private void connectionMessage(String key) {
-        progress.setText(word(key));
-        progress.setVisibility(View.VISIBLE);
+        statusKey = key; progressKind = null; updateStatus();
+        progress.setVisibility(offline != null && (key.equals("network") || key.equals("tls")) ? View.GONE : View.VISIBLE);
+    }
+    private void updateStatus() {
+        if (progress == null) return;
+        if (progressKind != null && syncing) {
+            java.text.NumberFormat numbers = java.text.NumberFormat.getIntegerInstance(Words.locale(language));
+            progress.setText(word(progressKind) + " · " + numbers.format(progressCount) + " / " + numbers.format(progressTotal));
+        } else if (statusKey != null) progress.setText(word(statusKey));
+    }
+    private void discardExport() {
+        if (pendingExport != null) java.util.Arrays.fill(pendingExport, (byte) 0);
+        pendingExport = null;
+    }
+    private void offerExport(String name, String mime, byte[] bytes) {
+        if (pendingExport != null || bytes.length > EXPORT_LIMIT) {
+            java.util.Arrays.fill(bytes, (byte) 0); connectionMessage("exportFailed"); return;
+        }
+        pendingExport = bytes; pendingExportEpoch = epoch.get();
+        String fileName = name == null ? "AutoParts-export" : name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_");
+        if (fileName.length() > 120) fileName = fileName.substring(0, 120);
+        Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        create.addCategory(Intent.CATEGORY_OPENABLE);
+        create.setType(mime == null || !mime.matches("[a-zA-Z0-9.+-]+/[a-zA-Z0-9.+-]+") ? "application/octet-stream" : mime);
+        create.putExtra(Intent.EXTRA_TITLE, fileName);
+        try { startActivityForResult(create, 82); }
+        catch (Exception unavailable) { discardExport(); connectionMessage("exportFailed"); }
     }
     private void showSettings(boolean confirmChange) {
         LinearLayout form = new LinearLayout(this);
@@ -324,6 +490,7 @@ public final class MainActivity extends Activity {
             Runnable connect = () -> {
                 if (!next.equals(origin)) {
                     epoch.incrementAndGet();
+                    discardExport();
                     snapshots.clear();
                     CookieManager.getInstance().removeAllCookies(null);
                 }
@@ -343,6 +510,7 @@ public final class MainActivity extends Activity {
         if (syncing) {
             epoch.incrementAndGet();
             syncing = false;
+            statusKey = null; progressKind = null;
             drawToolbar();
             progress.setVisibility(View.GONE);
             return;
@@ -353,6 +521,8 @@ public final class MainActivity extends Activity {
         askPassword("sync", password -> startDownload(cookie, password));
     }
     private void askPassword(String purpose, java.util.function.Consumer<char[]> submit) {
+        if (passwordPromptOpen) return;
+        passwordPromptOpen = true;
         LinearLayout form = new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(dp(20), dp(8), dp(20), dp(8));
@@ -360,6 +530,7 @@ public final class MainActivity extends Activity {
         input.setHint(word("password"));
         input.setContentDescription(word("password"));
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(200)});
         LinearLayout languages = new LinearLayout(this);
         final AlertDialog[] displayed = new AlertDialog[1];
         for (String locale : new String[]{"ar","fr","en"}) {
@@ -381,6 +552,7 @@ public final class MainActivity extends Activity {
         AlertDialog box = new AlertDialog.Builder(this).setTitle(word(purpose)).setView(form)
             .setNegativeButton(word("cancel"), null).setPositiveButton(word(purpose), null).create();
         displayed[0] = box;
+        box.setOnDismissListener(dialog -> passwordPromptOpen = false);
         box.setOnShowListener(dialog -> box.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             if (input.length() == 0) { input.setError(word("password")); return; }
             char[] password = new char[input.length()];
@@ -395,14 +567,13 @@ public final class MainActivity extends Activity {
         syncing = true;
         drawToolbar();
         int current = epoch.incrementAndGet();
-        progress.setText(word("sync"));
+        statusKey = "sync"; progressKind = null; updateStatus();
         progress.setVisibility(View.VISIBLE);
         downloads.execute(new SyncEngine(origin, cookie, password, snapshots, epoch, new SyncEngine.Listener() {
             @Override public void progress(String kind, int count, int total) {
                 ui.post(() -> {
                     if (epoch.get() == current) {
-                        java.text.NumberFormat numbers = java.text.NumberFormat.getIntegerInstance(Words.locale(language));
-                        progress.setText(word(kind) + " · " + numbers.format(count) + " / " + numbers.format(total));
+                        progressKind = kind; progressCount = count; progressTotal = total; updateStatus();
                     }
                 });
             }
@@ -410,8 +581,9 @@ public final class MainActivity extends Activity {
                 ui.post(() -> {
                     if (epoch.get() != current) return;
                     syncing = false;
+                    preferences.edit().remove("offlineRevoked").apply();
                     drawToolbar();
-                    progress.setText(word("downloaded"));
+                    statusKey = "downloaded"; progressKind = null; updateStatus();
                     if (offline != null) offline.redraw();
                 });
             }
@@ -419,14 +591,25 @@ public final class MainActivity extends Activity {
                 ui.post(() -> {
                     if (epoch.get() != current && !reason.equals("signIn")) return;
                     syncing = false;
+                    if (reason.equals("signIn")) {
+                        offlineUnlockedAt = 0; offlineUnlockedGeneration = "";
+                        if (offline != null) showOnline();
+                    }
                     drawToolbar();
-                    progress.setText(word(reason));
+                    statusKey = reason; progressKind = null; updateStatus();
                     progress.setVisibility(View.VISIBLE);
+                });
+            }
+            @Override public void invalidated() {
+                ui.post(() -> {
+                    if (epoch.get() == current && offline != null) showOnline();
+                    offlineUnlockedAt = 0; offlineUnlockedGeneration = "";
                 });
             }
         })::execute);
     }
     void openOffline() {
+        if (preferences.getBoolean("offlineRevoked", false)) { connectionMessage("signIn"); return; }
         JSONObject metadata = snapshots.metadata();
         final String requestedGeneration = snapshots.generation();
         final int requestedEpoch = epoch.get();
@@ -465,6 +648,7 @@ public final class MainActivity extends Activity {
         displayOffline();
     }
     private void displayOffline() {
+        if (!syncing) progress.setVisibility(View.GONE);
         if (offline != null) { offline.setVisibility(View.VISIBLE); return; }
         web.setVisibility(View.GONE);
         offline = new OfflineScreen(this);
@@ -473,7 +657,8 @@ public final class MainActivity extends Activity {
     void showOnline() {
         if (offline != null) { body.removeView(offline); offline.close(); offline = null; }
         web.setVisibility(View.VISIBLE);
-        if (web.getUrl() == null && validOrigin(origin)) web.loadUrl(origin + "/");
+        if (statusKey != null) { updateStatus(); progress.setVisibility(View.VISIBLE); }
+        if ((web.getUrl() == null || connectionFailed) && validOrigin(origin)) web.loadUrl(origin + "/");
     }
     @Override public void onBackPressed() {
         if (offline != null) { showOnline(); return; }
@@ -481,6 +666,23 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == 82) {
+            byte[] bytes = pendingExport; pendingExport = null;
+            if (bytes == null) return;
+            if (result != RESULT_OK || data == null || data.getData() == null || pendingExportEpoch != epoch.get()) {
+                java.util.Arrays.fill(bytes, (byte) 0); return;
+            }
+            Uri destination = data.getData();
+            exports.execute(() -> {
+                try (java.io.OutputStream output = getContentResolver().openOutputStream(destination, "w")) {
+                    if (output == null) throw new java.io.IOException();
+                    output.write(bytes);
+                    ui.post(() -> connectionMessage("exported"));
+                } catch (Exception failure) { ui.post(() -> connectionMessage("exportFailed")); }
+                finally { java.util.Arrays.fill(bytes, (byte) 0); }
+            });
+            return;
+        }
         if (request != 80 || fileCallback == null) return;
         Uri[] selected = null;
         if (result == RESULT_OK && data != null) {
@@ -517,6 +719,8 @@ public final class MainActivity extends Activity {
         epoch.incrementAndGet();
         downloads.shutdownNow();
         credentials.shutdownNow();
+        exports.shutdownNow();
+        discardExport();
         if (offline != null) offline.close();
         if (fileCallback != null) fileCallback.onReceiveValue(null);
         if (cameraRequest != null) cameraRequest.deny();

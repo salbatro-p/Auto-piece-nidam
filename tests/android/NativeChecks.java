@@ -30,6 +30,8 @@ public final class NativeChecks extends Instrumentation {
             String incomplete = store.begin();
             store.putArray(incomplete,"products",1,new JSONArray().put(new JSONObject().put("sku","incomplete")));
             check("interrupted download preserves active copy",store.generation().equals(first)&&store.find("products","original",10).size()==1);
+            store.discard(incomplete);
+            check("abandoned download is removed without losing active copy",store.staged(incomplete,"products",1)==null&&store.generation().equals(first));
             String generation = store.begin();
             final int records=10729;
             for(int start=0,sequence=1;start<records;start+=30,sequence++){
@@ -51,6 +53,8 @@ public final class NativeChecks extends Instrumentation {
                 cursor.moveToFirst();blob=cursor.getBlob(0);
             }
             check("SQLite payload contains no plaintext references",!new String(blob,StandardCharsets.UTF_8).contains("AAA-ANDROID-QA"));
+            java.security.KeyStore keys=java.security.KeyStore.getInstance("AndroidKeyStore");keys.load(null);
+            check("snapshot AES key is nonexportable",keys.getKey("autoparts.verification.v1",null).getEncoded()==null);
             ContentValues altered = new ContentValues();altered.put("body",blob);
             store.getWritableDatabase().update("chunks",altered,"generation=? AND kind='products' AND sequence=2",new String[]{generation});
             boolean movedRejected=false;

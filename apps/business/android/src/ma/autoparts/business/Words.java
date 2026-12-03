@@ -52,6 +52,7 @@ final class Words {
         put("matches", "Results", "Résultats", "النتائج");
         put("more", "Show more", "Afficher plus", "إظهار المزيد");
         put("noResults", "No matching saved records.", "Aucun résultat enregistré.", "ما كاين حتى سجل محفوظ مطابق.");
+        put("savedUnavailable", "Saved records could not be read. Connect to the company and download a new copy.", "Lecture impossible. Connectez-vous à l’entreprise et téléchargez une nouvelle copie.", "ما قدرناش نقراو البيانات المحفوظة. اتّصل بالشركة وحمّل نسخة جديدة.");
         put("sku", "Reference", "Référence", "المرجع");
         put("brand", "Brand", "Marque", "الماركة");
         put("oem", "OEM", "OEM", "OEM");
@@ -66,6 +67,11 @@ final class Words {
         put("missingPhoto", "No photograph saved", "Aucune photo enregistrée", "ما كايناش صورة محفوظة");
         put("savedPhoto", "Saved product photograph", "Photo du produit enregistrée", "صورة القطعة المحفوظة");
         put("total", "Total", "Total", "المجموع");
+        put("subtotal", "Subtotal", "Sous-total", "المجموع قبل الضريبة");
+        put("tax", "Tax", "Taxe", "الضريبة");
+        put("taxIncluded", "Included tax", "Taxe incluse", "الضريبة المشمولة");
+        put("returned", "Recorded returned units", "Retours enregistrés", "الكمية المرتجعة المسجّلة");
+        put("receiptNotice", "Saved sale record. Accounting and legal invoice settings require local review.", "Vente enregistrée. La comptabilité et les mentions de facture exigent une validation locale.", "سجل بيع محفوظ. إعدادات المحاسبة وبيانات الفاتورة كتحتاج المراجعة المحلية.");
         put("cancel", "Cancel", "Annuler", "إلغاء");
         put("changeServer", "Changing the company clears this phone’s saved copy. Continue?",
             "Changer d’entreprise efface la copie enregistrée sur ce téléphone. Continuer ?",
@@ -75,6 +81,8 @@ final class Words {
         put("print", "Print", "Imprimer", "طباعة");
         put("chooseFile", "Choose file", "Choisir un fichier", "اختيار ملف");
         put("downloaded", "Download complete", "Téléchargement terminé", "التحميل كمل");
+        put("exported", "File saved", "Fichier enregistré", "تحفظ الملف");
+        put("exportFailed", "File could not be saved. Retry; the Android export limit is 8 MB.", "Enregistrement impossible. Réessayez ; la limite Android est de 8 Mo.", "ما قدرناش نحفظو الملف. عاود المحاولة؛ الحد فـAndroid هو 8 ميغابايت.");
         put("taxWarning", "Tax settings were unconfigured for this sale.", "Fiscalité non configurée pour cette vente.", "إعدادات الضريبة ما كانتش محدّدة فهاد البيع.");
     }
     private static void put(String key, String en, String fr, String ar) { TEXT.put(key, new String[]{en, fr, ar}); }

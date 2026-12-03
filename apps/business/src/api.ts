@@ -1,4 +1,10 @@
 let csrfToken = '';
+type NativeAccountActions = { signedOut?: () => void; locked?: () => void; networkUnavailable?: () => void; connected?: () => void };
+function nativeAccount(action: keyof NativeAccountActions) {
+  const bridge = (window as Window & { AutoPartsNative?: NativeAccountActions }).AutoPartsNative;
+  bridge?.[action]?.();
+}
+export function lockNativeCopy() { nativeAccount('locked'); }
 export function setCsrf(value: string) {
   csrfToken = value;
 }
@@ -36,14 +42,19 @@ export async function api<T>(
       xhr.onload=()=>resolve(new Response(xhr.responseText,{status:xhr.status,headers:{'Content-Type':'application/json'}}));xhr.send(init.body);
     }):await fetch(`/api${path}`,{...init,credentials:'same-origin'});
   } catch {
+    if (path === '/me') nativeAccount('networkUnavailable');
     throw new ApiError('NETWORK_ERROR');
   }
   const data = (await response.json().catch(() => ({}))) as { code?: string; requestId?: string };
+  if (path === '/me' || path === '/config') nativeAccount('connected');
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith('/auth/')) nativeAccount('signedOut');
     if (response.status === 401 && !path.startsWith('/auth/') && path !== '/me')
       window.dispatchEvent(new Event('autoparts-session-expired'));
     throw new ApiError(data.code ?? 'INTERNAL_ERROR', data.requestId, response.status);
   }
+  if (path === '/auth/logout') nativeAccount('signedOut');
+  if (path === '/auth/lock') nativeAccount('locked');
   return data as T;
 }
 export const mutationKey = () => crypto.randomUUID();

@@ -2,7 +2,8 @@
 param(
   [Parameter(Mandatory)][string]$BuildDirectory,
   [Parameter(Mandatory)][string]$SigningKey,
-  [Parameter(Mandatory)][ValidatePattern('^emulator-\d+$')][string]$Serial,
+  [ValidatePattern('^emulator-\d+$')][string]$Serial,
+  [switch]$CompileOnly,
   [string]$NetworkFixture,
   [string]$Sdk="$env:LOCALAPPDATA/Android/Sdk",
   [string]$Jdk='C:/Program Files/Java/jdk-17'
@@ -10,6 +11,7 @@ param(
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$false
 if(!$env:AUTOPARTS_APK_KEY_PASS){throw 'Signing password environment variable required'}
+if(!$CompileOnly -and !$Serial){throw 'Select a disposable emulator with -Serial'}
 $root=Split-Path $PSScriptRoot -Parent
 $build=[IO.Path]::GetFullPath($BuildDirectory)
 $output=Join-Path $build 'verification'
@@ -43,6 +45,9 @@ Confirm-Tool 'Add verification bytecode'
 Confirm-Tool 'Align verification'
 & $java -jar (Join-Path $tools 'lib/apksigner.jar') sign --ks $SigningKey --ks-key-alias autoparts --ks-pass env:AUTOPARTS_APK_KEY_PASS --key-pass env:AUTOPARTS_APK_KEY_PASS --out (Join-Path $output 'verification.apk') (Join-Path $output 'aligned.apk')
 Confirm-Tool 'Sign verification'
+& $java -jar (Join-Path $tools 'lib/apksigner.jar') verify --verbose (Join-Path $output 'verification.apk') | Set-Content -LiteralPath (Join-Path $output 'signature-verification.txt') -Encoding utf8NoBOM
+Confirm-Tool 'Verify native test package signature'
+if($CompileOnly){'Native test package compiled and signed; device tests NOT RUN.';return}
 $adb=Join-Path $Sdk 'platform-tools/adb.exe'
 & $adb -s $Serial install -r (Join-Path $build 'AutoParts-Business.apk')
 Confirm-Tool 'Install Business on selected emulator'

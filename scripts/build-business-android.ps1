@@ -58,6 +58,27 @@ $asset=Join-Path $output 'assets/merchandise-types.json'
 $env:AUTOPARTS_TYPE_ASSET=$asset
 Push-Location -LiteralPath $root
 try{
+  $commit=git rev-parse HEAD
+  Confirm-Tool 'Identify Android source'
+  $dirty=[bool](git status --porcelain)
+  Confirm-Tool 'Inspect Android source state'
+  $previousNodeEnv=$env:NODE_ENV
+  try{
+    $env:NODE_ENV='production'
+    & npm.cmd run build
+    Confirm-Tool 'Build complete Business interface'
+  }finally{
+    if($null -eq $previousNodeEnv){Remove-Item Env:NODE_ENV -ErrorAction SilentlyContinue}else{$env:NODE_ENV=$previousNodeEnv}
+  }
+  $env:AUTOPARTS_WEB_ASSET=Join-Path $output 'assets/business'
+  node --input-type=module -e "import{cp}from'node:fs/promises';await cp('apps/business/dist',process.env.AUTOPARTS_WEB_ASSET,{recursive:true,filter:p=>!p.endsWith('.map')});"
+  Confirm-Tool 'Bundle complete Business interface'
+  $sourceHashes=[ordered]@{}
+  foreach($file in @(Get-ChildItem -LiteralPath (Join-Path $android 'src') -Recurse -File)){
+    $sourceHashes[[IO.Path]::GetRelativePath($root,$file.FullName).Replace('\','/')]=(Get-FileHash -LiteralPath $file.FullName).Hash.ToLower()
+  }
+  [ordered]@{commit=$commit;dirty=$dirty;versionCode=$VersionCode;source=$sourceHashes} | ConvertTo-Json -Depth 4 |
+    Set-Content -LiteralPath (Join-Path $output 'assets/release.json') -Encoding utf8NoBOM
   node --import=tsx --input-type=module -e "import{merchandiseTypes}from'./packages/contracts/src/assortment.ts';import{writeFileSync}from'node:fs';writeFileSync(process.env.AUTOPARTS_TYPE_ASSET,JSON.stringify(merchandiseTypes));"
   Confirm-Tool 'Build translated parts directory'
   $sources=@(Get-ChildItem -LiteralPath (Join-Path $android 'src') -Filter '*.java' -Recurse -File | Select-Object -ExpandProperty FullName)
@@ -83,10 +104,11 @@ try{
   Confirm-Tool 'Verify Android signature'
   & (Join-Path $tools 'aapt2.exe') dump badging $apk | Set-Content -LiteralPath (Join-Path $output 'package-verification.txt') -Encoding utf8NoBOM
   Confirm-Tool 'Verify Android package'
-  [ordered]@{versionCode=$VersionCode;company=$uri;apk=$apk;sha256=(Get-FileHash -LiteralPath $apk).Hash.ToLower();bytes=(Get-Item -LiteralPath $apk).Length;minSdk=26;targetSdk=34} |
+  [ordered]@{versionCode=$VersionCode;sourceCommit=$commit;sourceDirty=$dirty;company=$uri;apk=$apk;sha256=(Get-FileHash -LiteralPath $apk).Hash.ToLower();bytes=(Get-Item -LiteralPath $apk).Length;minSdk=26;targetSdk=34} |
     ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'build-result.json') -Encoding utf8NoBOM
   Get-Content -LiteralPath (Join-Path $output 'build-result.json')
 }finally{
   Pop-Location
   Remove-Item Env:AUTOPARTS_TYPE_ASSET -ErrorAction SilentlyContinue
+  Remove-Item Env:AUTOPARTS_WEB_ASSET -ErrorAction SilentlyContinue
 }

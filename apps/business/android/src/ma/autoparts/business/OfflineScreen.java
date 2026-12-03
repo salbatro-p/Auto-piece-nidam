@@ -90,12 +90,6 @@ final class OfflineScreen extends LinearLayout {
         addView(scroll, new LinearLayout.LayoutParams(-1, -1));
         JSONObject metadata = host.snapshots().metadata();
         content.addView(label(metadata == null ? word("offline") : metadata.optString("company"), 24, true));
-        LinearLayout languages = new LinearLayout(host);
-        for (String language : new String[]{"ar", "fr", "en"}) {
-            String name = language.equals("ar") ? "العربية" : language.equals("fr") ? "Français" : "English";
-            languages.addView(host.button(name, v -> host.chooseLanguage(language)), new LinearLayout.LayoutParams(0, -2, 1));
-        }
-        content.addView(languages);
         if (metadata != null) {
             content.addView(label(word("saved") + " · " + date(metadata.optString("savedAt")), 14, true));
             content.addView(label(word("savedHint"), 15, false));
@@ -143,6 +137,7 @@ final class OfflineScreen extends LinearLayout {
         final int amount = limit;
         queries.execute(() -> {
             List<JSONObject> result = new ArrayList<>();
+            boolean readFailed = false;
             try {
                 if (category.equals("types")) {
                     String normalized = SnapshotStore.normalized(text);
@@ -151,14 +146,16 @@ final class OfflineScreen extends LinearLayout {
                         if (SnapshotStore.normalized(SnapshotStore.searchText(item, "types")).contains(normalized)) result.add(item);
                     }
                 } else result = host.snapshots().find(category, text, amount);
-            } catch (Exception unavailable) { result.clear(); }
+            } catch (Exception unavailable) { result.clear(); readFailed = true; }
             List<JSONObject> selected = result;
+            final boolean failed = readFailed;
             ui.post(() -> {
                 if (revision.get() != current || !language.equals(host.language())) return;
                 rows.removeAllViews();
                 count.setText(word(category) + " · " + number(selected.size()));
                 if (category.equals("types")) rows.addView(label(word("typeHint"), 15, false));
-                if (selected.isEmpty()) rows.addView(label(word("noResults"), 16, false));
+                if (failed) rows.addView(label(word("savedUnavailable"),16,false));
+                else if (selected.isEmpty()) rows.addView(label(word("noResults"), 16, false));
                 for (JSONObject item : selected) rows.addView(card(item, category));
                 if (selected.size() == amount) rows.addView(host.button(word("more"), v -> { limit += 100; update(); }));
             });
@@ -304,9 +301,15 @@ final class OfflineScreen extends LinearLayout {
             content.addView(reference(line.optString("sku")));
             content.addView(label(name(line), 17, false));
             content.addView(label(number(line.optLong("quantity")) + " × " + money(line.optLong("priceMinor")), 16, false));
+            if (line.optLong("returned") > 0) content.addView(label(word("returned") + " · " + number(line.optLong("returned")), 15, false));
+        }
+        if (item.optBoolean("taxConfigured")) {
+            content.addView(label(word("subtotal") + " · " + money(item.optLong("subtotalMinor")), 17, false));
+            content.addView(label(word(item.optBoolean("taxInclusive") ? "taxIncluded" : "tax") + " · " + money(item.optLong("taxMinor")), 17, false));
         }
         content.addView(label(word("total") + " · " + money(item.optLong("totalMinor")), 23, true));
         if (!item.optBoolean("taxConfigured")) content.addView(label(word("taxWarning"), 15, false));
+        content.addView(label(word("receiptNotice"), 14, false));
     }
     void hideDetails() {
         if (detailDialog != null) { detailDialog.dismiss(); detailDialog = null; }

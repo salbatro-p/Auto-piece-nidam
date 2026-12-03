@@ -22,7 +22,7 @@ import {
 import { LanguageSwitcher } from '../../../packages/i18n/src/LanguageSwitcher';
 import { direction, resolveLocale, type Locale } from '../../../packages/i18n/src/index';
 import { translate, messageKey, type MessageKey } from '../../../packages/i18n/src/business';
-import { api, ApiError, setCsrf } from './api';
+import { api, ApiError, setCsrf, lockNativeCopy } from './api';
 import { AppContext } from './context';
 import { ErrorBanner, Field, Modal } from './components';
 import type { Product, User, Warehouse } from './types';
@@ -208,6 +208,7 @@ function App() {
   const lock = useCallback(() => {
     if (!user || locked) return;
     displayLock();
+    lockNativeCopy();
     void api('/auth/lock', { method: 'POST', body: {} }).catch(() => {});
   }, [user, locked, displayLock]);
   useEffect(() => {
@@ -671,4 +672,4 @@ function LoginForm({
 }
 
 createRoot(document.getElementById('root')!).render(<App />);
-if ('serviceWorker' in navigator && import.meta.env.PROD) void navigator.serviceWorker.register('/sw.js');
+if ('serviceWorker' in navigator && import.meta.env.PROD && !('AutoPartsNative' in window)) void navigator.serviceWorker.register('/sw.js');

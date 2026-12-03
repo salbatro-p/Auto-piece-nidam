@@ -42,7 +42,8 @@ public final class NativeNetworkChecks extends Instrumentation {
         for(int retry=0;retry<60;retry++){
             AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
             if(root!=null)for(AccessibilityNodeInfo node:root.findAccessibilityNodeInfosByText(value)){
-                if((type==null||type.contentEquals(node.getClassName()))&&node.isVisibleToUser())return node;
+                if((type==null||type.contentEquals(node.getClassName()))&&node.isVisibleToUser()
+                    &&(!"android.widget.Button".equals(type)||(node.getText()!=null&&node.getText().toString().trim().equalsIgnoreCase(value))))return node;
             }
             Thread.sleep(150);
         }
@@ -50,17 +51,51 @@ public final class NativeNetworkChecks extends Instrumentation {
     }
     private void click(String value)throws Exception{check("tap "+value,find(value,"android.widget.Button").performAction(AccessibilityNodeInfo.ACTION_CLICK));Thread.sleep(400);}
     private void screenshot(String name)throws Exception{
+        Thread.sleep(450);waitForIdleSync();
         File directory=new File(getTargetContext().getExternalFilesDir(null),"verification");directory.mkdirs();
         try(FileOutputStream output=new FileOutputStream(new File(directory,name+".png"))){
             android.graphics.Bitmap bitmap=getUiAutomation().takeScreenshot();
             if(bitmap==null||!bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,output))throw new AssertionError("Screenshot unavailable");
         }
     }
+    private boolean touchTargets(android.view.View view,float density){
+        if(view instanceof android.widget.Button&&view.isShown()&&(view.getWidth()+1<48*density||view.getHeight()+1<48*density))return false;
+        if(view instanceof android.view.ViewGroup){
+            android.view.ViewGroup group=(android.view.ViewGroup)view;
+            for(int index=0;index<group.getChildCount();index++)if(!touchTargets(group.getChildAt(index),density))return false;
+        }
+        return true;
+    }
+    private android.webkit.WebView browser(android.view.View view){
+        if(view instanceof android.webkit.WebView)return (android.webkit.WebView)view;
+        if(view instanceof android.view.ViewGroup){
+            android.view.ViewGroup group=(android.view.ViewGroup)view;
+            for(int i=0;i<group.getChildCount();i++){android.webkit.WebView found=browser(group.getChildAt(i));if(found!=null)return found;}
+        }
+        return null;
+    }
+    private String script(Activity activity,String javascript)throws Exception{
+        java.util.concurrent.CountDownLatch done=new java.util.concurrent.CountDownLatch(1);
+        final String[] answer={null};
+        runOnMainSync(()->browser(activity.getWindow().getDecorView()).evaluateJavascript(javascript,value->{answer[0]=value;done.countDown();}));
+        if(!done.await(5,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError("WebView did not respond");
+        return answer[0];
+    }
+    private void waitScript(Activity activity,String expression)throws Exception{
+        for(int retry=0;retry<80;retry++){if("true".equals(script(activity,expression)))return;Thread.sleep(100);}
+        throw new AssertionError("Business WebView state unavailable");
+    }
     @Override public void onStart(){
         Bundle result=new Bundle();boolean radiosDisabled=false;
+        Activity activity=null;
+        int outcome=Activity.RESULT_CANCELED;
         try{
             String origin=arguments.getString("origin"),email=arguments.getString("email"),password=arguments.getString("password");
             if(!email.endsWith("@example.invalid")||!origin.equals("https://10.0.2.2:4298"))throw new AssertionError("Explicit synthetic emulator fixture required");
+            shell("svc wifi enable");shell("svc data enable");
+            android.net.ConnectivityManager setupNetwork=(android.net.ConnectivityManager)getTargetContext().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            for(int retry=0;retry<60&&setupNetwork.getActiveNetwork()==null;retry++)Thread.sleep(500);
+            check("fixture network connected before download",setupNetwork.getActiveNetwork()!=null);
             HttpURLConnection login=(HttpURLConnection)new URL(origin+"/api/auth/login").openConnection();
             login.setConnectTimeout(10000);login.setReadTimeout(15000);login.setRequestMethod("POST");login.setDoOutput(true);
             login.setRequestProperty("Origin",origin);login.setRequestProperty("Content-Type","application/json");
@@ -77,13 +112,18 @@ public final class NativeNetworkChecks extends Instrumentation {
             if(previous!=null&&!previous.optString("company").contains("Validation"))throw new AssertionError("Existing company copy must not be replaced by verification");
             final JSONObject[] completed={null};final String[] failure={null};
             long started=android.os.SystemClock.elapsedRealtime();
-            new SyncEngine(origin,cookie,password.toCharArray(),store,new java.util.concurrent.atomic.AtomicInteger(),new SyncEngine.Listener(){
-                public void progress(String kind,int count,int total){}
+            boolean uiOnly="true".equals(arguments.getString("reuseSnapshot"));
+            if(uiOnly){
+                completed[0]=store.metadata();
+                check("UI-only reuses an earlier completed synthetic snapshot",completed[0]!=null);
+            }else new SyncEngine(origin,cookie,password.toCharArray(),store,new java.util.concurrent.atomic.AtomicInteger(),new SyncEngine.Listener(){
+                public void progress(String kind,int count,int total){if(count%1500==0||count==total){Bundle status=new Bundle();status.putString("download",kind+" "+count+"/"+total);sendStatus(1,status);}}
                 public void finished(JSONObject metadata){completed[0]=metadata;}
                 public void failed(String reason){failure[0]=reason;}
                 public void diagnostic(String stage,String exceptionType){try{checks.put(new JSONObject().put("stage",stage).put("exceptionType",exceptionType));}catch(Exception ignored){}}
             }).execute();
-            check("real native paginated download completes",completed[0]!=null&&failure[0]==null);
+            check(uiOnly?"prior snapshot is available":"real native paginated download completes",completed[0]!=null&&failure[0]==null);
+            long syncMs=android.os.SystemClock.elapsedRealtime()-started;
             check("large company catalogue saved completely",completed[0].getInt("products")>=10729);
             check("all saved receipts downloaded",completed[0].getInt("receipts")>=3);
             check("only authorized photographs saved",completed[0].getJSONObject("photos").length()>=1);
@@ -92,25 +132,101 @@ public final class NativeNetworkChecks extends Instrumentation {
             String reference=items.get(0).getString("sku");
             getTargetContext().getSharedPreferences("company-settings",0).edit().putString("origin",origin).putString("language","en").commit();
             shell("svc wifi disable");shell("svc data disable");radiosDisabled=true;
-            check("Android radios disabled",true);
+            Thread.sleep(1000);
+            android.net.ConnectivityManager connectivity=(android.net.ConnectivityManager)getTargetContext().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            check("Android has no active network",connectivity.getActiveNetwork()==null);
+            shell("wm density 160");shell("wm size 390x900");Thread.sleep(600);
             Intent intent=new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            Activity activity=startActivitySync(intent);waitForIdleSync();
-            click(Words.get("offlineShort","en"));
-            AccessibilityNodeInfo input=find(Words.get("password","en"),"android.widget.EditText");
+            activity=startActivitySync(intent);waitForIdleSync();
+            AccessibilityNodeInfo input;
+            try{input=find(Words.get("password","en"),"android.widget.EditText");}
+            catch(AssertionError noAutomaticPrompt){click(Words.get("offlineShort","en"));input=find(Words.get("password","en"),"android.widget.EditText");}
             Bundle text=new Bundle();text.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,password);
             check("offline unlock input accepts company password",input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,text));
             click(Words.get("unlock","en"));
             find(reference,null);
-            for(String locale:new String[]{"ar","fr","en"}){
+            for(int width:new int[]{320,390,768,1280}){
+              shell("wm size "+width+"x900");Thread.sleep(600);
+              for(String locale:new String[]{"ar","fr","en"}){
                 click(locale.equals("ar")?"العربية":locale.equals("fr")?"Français":"English");
                 find(Words.get("savedHint",locale),null);find(reference,null);
-                screenshot("offline-"+locale);
-                check("radio-off catalogue and language "+locale,true);
+                final Activity displayed=activity;
+                final boolean[] accessible={false};
+                runOnMainSync(()->accessible[0]=touchTargets(displayed.getWindow().getDecorView(),displayed.getResources().getDisplayMetrics().density));
+                check("native buttons have 48dp touch targets "+locale+" "+width,accessible[0]);
+                screenshot("offline-"+locale+"-"+width);
+                check("radio-off catalogue "+locale+" "+width,true);
+              }
             }
-            result.putString("verification",new JSONObject().put("checks",checks).put("downloadMs",android.os.SystemClock.elapsedRealtime()-started)
+            shell("wm size 390x900");Thread.sleep(400);
+            for(String locale:new String[]{"ar","fr","en"}){
+                click(locale.equals("ar")?"العربية":locale.equals("fr")?"Français":"English");
+                AccessibilityNodeInfo product=find(reference,null);
+                while(product!=null&&!product.isClickable())product=product.getParent();
+                check("open saved product "+locale,product!=null&&product.performAction(AccessibilityNodeInfo.ACTION_CLICK));
+                find(Words.get("savedPhoto",locale),null);find("Synthetic Android verification fixture",null);
+                find(Words.get("unknownCompatibility",locale),null);
+                screenshot("offline-photo-"+locale);
+                click(Words.get("cancel",locale));
+                click(Words.get("receipts",locale));
+                JSONArray receipt= new JSONArray(new String(store.get("receipts",0),StandardCharsets.UTF_8));
+                AccessibilityNodeInfo sale=find(receipt.getJSONObject(0).getString("id"),null);
+                while(sale!=null&&!sale.isClickable())sale=sale.getParent();
+                check("open saved receipt "+locale,sale!=null&&sale.performAction(AccessibilityNodeInfo.ACTION_CLICK));
+                find(Words.get("total",locale),null);find(Words.get("receiptNotice",locale),null);
+                screenshot("offline-receipt-"+locale);
+                click(Words.get("cancel",locale));click(Words.get("products",locale));
+            }
+            shell("svc wifi enable");shell("svc data enable");
+            for(int retry=0;retry<60&&connectivity.getActiveNetwork()==null;retry++)Thread.sleep(500);
+            check("company network restored",connectivity.getActiveNetwork()!=null);
+            click(Words.get("online","en"));
+            waitScript(activity,"Boolean(document.querySelector('[data-testid=nav-dashboard]'))");
+            check("bundled complete Business interface reaches owner dashboard",true);
+            screenshot("online-dashboard");
+            final String exportName="android-verification-"+System.currentTimeMillis()+".csv";
+            script(activity,"(function(){var a=document.createElement('a');a.download='"+exportName+"';a.href=URL.createObjectURL(new Blob(['SKU,Qty\\nANDROID-QA,1\\n'],{type:'text/csv'}));document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);})()");
+            find("Save","android.widget.Button");screenshot("android-save-file");click("Save");
+            find(Words.get("exported","en"),null);
+            try(ParcelFileDescriptor descriptor=getUiAutomation().executeShellCommand("cat /sdcard/Download/"+exportName);
+                InputStream inputFile=new ParcelFileDescriptor.AutoCloseInputStream(descriptor);ByteArrayOutputStream outputFile=new ByteArrayOutputStream()){
+                byte[] bytes=new byte[1024];int size;while((size=inputFile.read(bytes))!=-1)outputFile.write(bytes,0,size);
+                check("native export saves exact UTF-8 file bytes",outputFile.toString("UTF-8").equals("SKU,Qty\nANDROID-QA,1\n"));
+            }
+            script(activity,"window.print()");find("Save as PDF",null);screenshot("android-print");
+            check("Android printing opens without an external browser",true);shell("input keyevent 4");Thread.sleep(600);
+            // Hold background erasure briefly: logout must block access before disk cleanup completes.
+            java.lang.reflect.Field queueField=MainActivity.class.getDeclaredField("downloads");queueField.setAccessible(true);
+            java.util.concurrent.ExecutorService queue=(java.util.concurrent.ExecutorService)queueField.get(activity);
+            java.util.concurrent.CountDownLatch held=new java.util.concurrent.CountDownLatch(1),release=new java.util.concurrent.CountDownLatch(1);
+            queue.execute(()->{held.countDown();try{release.await(15,java.util.concurrent.TimeUnit.SECONDS);}catch(InterruptedException ignored){}});
+            held.await(3,java.util.concurrent.TimeUnit.SECONDS);
+            try{
+                script(activity,"document.querySelector('[data-testid=logout]').click()");
+                for(int retry=0;retry<100&&!getTargetContext().getSharedPreferences("company-settings",0).getBoolean("offlineRevoked",false);retry++)Thread.sleep(50);
+                check("confirmed logout immediately revokes cached access",getTargetContext().getSharedPreferences("company-settings",0).getBoolean("offlineRevoked",false));
+                final Activity ownerActivity=activity;
+                runOnMainSync(()->((MainActivity)ownerActivity).openOffline());
+                find(Words.get("signIn","en"),null);
+                java.lang.reflect.Field offlineField=MainActivity.class.getDeclaredField("offline");offlineField.setAccessible(true);
+                check("revoked records cannot reopen while deletion is pending",offlineField.get(activity)==null&&store.metadata()!=null);
+            }finally{release.countDown();}
+            for(int retry=0;retry<100&&store.metadata()!=null;retry++)Thread.sleep(50);
+            check("logout erases encrypted company snapshot",store.metadata()==null);
+            waitScript(activity,"Boolean(document.querySelector('[data-testid=login-email]')) && !document.querySelector('[data-testid=login-totp]')");
+            check("company login remains password-only in the APK",true);
+            result.putString("verification",new JSONObject().put("checks",checks).put("mode",uiOnly?"ui-only":"full").put("durationMs",android.os.SystemClock.elapsedRealtime()-started).put("syncMs",syncMs)
                 .put("products",completed[0].getInt("products")).put("photos",completed[0].getJSONObject("photos").length()).toString());
-            runOnMainSync(activity::finish);finish(Activity.RESULT_OK,result);
-        }catch(Throwable error){result.putString("verification",checks.toString());result.putString("failure",error.toString());finish(Activity.RESULT_CANCELED,result);}
-        finally{if(radiosDisabled)try{shell("svc wifi enable");shell("svc data enable");}catch(Exception ignored){}}
+            outcome=Activity.RESULT_OK;
+        }catch(Throwable error){
+            try{screenshot("failure-current");}catch(Exception ignored){}
+            result.putString("verification",checks.toString());result.putString("failure",error.toString());
+        }
+        finally{
+            if(activity!=null){final Activity opened=activity;runOnMainSync(opened::finish);}
+            try{shell("wm size reset");shell("wm density reset");}catch(Exception ignored){}
+            try{shell("svc wifi enable");shell("svc data enable");}catch(Exception ignored){}
+        }
+        finish(outcome,result);
     }
 }

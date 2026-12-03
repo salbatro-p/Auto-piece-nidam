@@ -107,6 +107,9 @@ final class SnapshotStore extends SQLiteOpenHelper {
             db.setTransactionSuccessful();
         } finally { db.endTransaction(); }
     }
+    synchronized void discard(String pending) {
+        if (pending != null && !pending.equals(generation())) getWritableDatabase().delete("chunks","generation=?",new String[]{pending});
+    }
     synchronized String generation() {
         try (Cursor c = getReadableDatabase().rawQuery("SELECT generation FROM active WHERE id=1", null)) {
             return c.moveToFirst() ? c.getString(0) : "";
