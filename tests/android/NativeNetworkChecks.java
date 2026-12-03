@@ -196,6 +196,12 @@ public final class NativeNetworkChecks extends Instrumentation {
             waitScript(activity,"AutoPartsNative.getPendingLanguage('"+completed[0].getString("userId")+"') === ''");
             check("offline language preference synchronizes for its authenticated user",true);
             screenshot("online-dashboard");
+            script(activity,"document.querySelector('[data-testid=workspace-search]').click()");
+            waitScript(activity,"Boolean(document.querySelector('[data-testid=workspace-query]'))");
+            script(activity,"(function(){var i=document.querySelector('[data-testid=workspace-query]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,'"+reference+"');i.dispatchEvent(new Event('input',{bubbles:true}));})()");
+            waitScript(activity,"Boolean(document.querySelector('.workspace-results')) && document.querySelector('.workspace-results').textContent.includes('"+reference+"')");
+            check("cancellable reference search works in the installed Android WebView",true);screenshot("android-reference-search");
+            script(activity,"document.querySelector('dialog[open] .modal-heading .icon-button').click()");
             final String exportName="android-verification-"+System.currentTimeMillis()+".csv";
             script(activity,"(function(){var a=document.createElement('a');a.download='"+exportName+"';a.href=URL.createObjectURL(new Blob(['SKU,Qty\\nANDROID-QA,1\\n'],{type:'text/csv'}));document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);})()");
             find("Save","android.widget.Button");screenshot("android-save-file");click("Save");

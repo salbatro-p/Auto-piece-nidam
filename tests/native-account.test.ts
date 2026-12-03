@@ -32,3 +32,25 @@ test('Android copies survive network failures and require confirmed logout or se
     assert.deepEqual(acknowledgements,[['saved-user','ar']]);
   } finally { globalThis.fetch = previousFetch; globalThis.window = previousWindow; }
 });
+
+test('Android API cancellation works without modern AbortSignal methods and truncated success stays recoverable',async()=>{
+  const originalFetch=globalThis.fetch;
+  const methods=['any','timeout'].map(name=>[name,Object.getOwnPropertyDescriptor(AbortSignal,name)] as const);
+  try{
+    for(const [name] of methods)Object.defineProperty(AbortSignal,name,{configurable:true,value:undefined});
+    const parent=new AbortController();let child:AbortSignal|undefined;
+    globalThis.fetch=async(_input,options)=>new Promise((_resolve,reject)=>{
+      child=options?.signal as AbortSignal;
+      child.addEventListener('abort',()=>reject(Error('Cancelled')),{once:true});
+    });
+    const request=api('/products',{signal:parent.signal});parent.abort();
+    await assert.rejects(request,(error:unknown)=>error instanceof ApiError&&error.code==='NETWORK_ERROR');
+    assert.equal(child?.aborted,true);
+    globalThis.fetch=async()=>new Response('{"id":',{status:200,headers:{'X-Request-ID':'truncated-fixture'}});
+    await assert.rejects(api('/sales',{method:'POST',body:{},key:'fixture-key'}),
+      (error:unknown)=>error instanceof ApiError&&error.code==='NETWORK_ERROR'&&error.requestId==='truncated-fixture');
+  }finally{
+    globalThis.fetch=originalFetch;
+    for(const [name,descriptor] of methods)if(descriptor)Object.defineProperty(AbortSignal,name,descriptor);
+  }
+});
