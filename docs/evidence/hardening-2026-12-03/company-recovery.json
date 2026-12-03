@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-03T14:55:11.107Z",
+  "result": "PASS",
+  "archiveSha256": "831fd4c5e4bfe87018d7957a962cbea69d86a1de461d23bbfcae8da0bfa8cb12",
+  "matchingTables": {
+    "organizations": 1,
+    "warehouses": 1,
+    "staff_users": 1,
+    "products": 0,
+    "product_media": 0,
+    "inventory_balances": 0,
+    "stock_movements": 0,
+    "sales": 0,
+    "sale_lines": 0
+  },
+  "androidKeyFiles": 5,
+  "portableSecrets": 2,
+  "restoredOwnerLogin": true,
+  "originalInventoryUntouched": true
+}

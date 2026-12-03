@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-03T10:13:10.429Z",
+  "environment": "Separate temporary local PostgreSQL cluster; no restart of the demo or other company databases",
+  "dataDirectory": "D:\\dipoo\\autoparts-official-main\\.local\\hardening-1796291991835\\restart-drill\\restart-1796292790418",
+  "port": 51712,
+  "phases": [
+    "Confirmed live request paused after balance update, before ledger insertion",
+    "Immediate database stop and crash recovery completed",
+    "All uncommitted changes rolled back; ten identical retries created one receipt and one +10 stock effect"
+  ],
+  "interruptedHttpStatus": 500,
+  "recoveryMs": 2340.3891000000003,
+  "quantityBefore": 4,
+  "quantityAfter": 14,
+  "ledger": 14,
+  "result": "PASS"
+}

@@ -1,0 +1,123 @@
+{
+  "applicationSource": "6bbe6565cfdeddc64556ead09a82c28c39a7a4ce",
+  "hardeningSource": "4957e8c3cd197a8f31e44230292b2bb4a687699c",
+  "qualitySource": "ac0a737544f060886980b49d3a3eb250b02c5075",
+  "fixture": "Synthetic QA; no genuine stock or photo coverage inferred",
+  "artifacts": [
+    {
+      "name": "premium-owner-phone-ar.png",
+      "bytes": 161386,
+      "sha256": "c95c8cbe0768e54a3dcb5c231b7529e36a9bff5b0492e51817b92f7a630123bc"
+    },
+    {
+      "name": "premium-owner-phone-fr.png",
+      "bytes": 169516,
+      "sha256": "50deda47596bc0b1e7c6f4b338a86afae321ac3329d2407e2d13c96359c48df9"
+    },
+    {
+      "name": "premium-owner-phone-en.png",
+      "bytes": 163354,
+      "sha256": "4543f6dfbe16249292dce90519ea8b1fa45666ced8f5c8b8a96d28ce715d06e5"
+    },
+    {
+      "name": "premium-owner-compact-tablet-fr.png",
+      "bytes": 187271,
+      "sha256": "847e08aca9d4e34b7c94ca70cfa0c72d78f3cdbca1734ea888df5220bd508d52"
+    },
+    {
+      "name": "part-reference-panel-phone-ar.png",
+      "bytes": 63252,
+      "sha256": "4a44d95f6b513aabe9cf3747c491468c2838396747041cd8ed3668c0bf398007"
+    },
+    {
+      "name": "gallery-phone-fr.png",
+      "bytes": 75121,
+      "sha256": "4c6f355a9366ce143bff11a2c6b0f102a966fac427b7e0a35df0f1843bb527d8"
+    },
+    {
+      "name": "performance.json",
+      "bytes": 9829,
+      "sha256": "3bdf46910adaa74f0c737cd0d4e01dd8d3e34e4250db5faa3c77507ea3c1845b"
+    },
+    {
+      "name": "pool-soak.json",
+      "bytes": 6420,
+      "sha256": "54facd81862d0dc6efd95f4047499783cd58213cc195f42eff75599a130a5961"
+    },
+    {
+      "name": "import-resumption.json",
+      "bytes": 960,
+      "sha256": "1ed929c57e0eb151fbe6315d5efdd7c1f455e1c7dd539cda4df8722637723ceb"
+    },
+    {
+      "name": "database-restart.json",
+      "bytes": 722,
+      "sha256": "790b0fce508972fbe701fe6f379e6e10777e39883b7c68d19241e96803163763"
+    },
+    {
+      "name": "load-execution.json",
+      "bytes": 718,
+      "sha256": "67bb22e4c9c4bac9e7f765ad8577e6a90488e2b9192f01d22a6d9eba0702e11f"
+    },
+    {
+      "name": "reliability-execution.json",
+      "bytes": 361,
+      "sha256": "69ec5b270879927a3e6e3a665abddcce547eca6aeafdb9e5eff7095b68a2f580"
+    },
+    {
+      "name": "windows-quality.json",
+      "bytes": 488,
+      "sha256": "e028f2fd73d0bdc870069090bb39acb713de13de45b5b32c21a4e09e82eaa017"
+    },
+    {
+      "name": "company-recovery.json",
+      "bytes": 491,
+      "sha256": "1d5964f7f21e387074edc8d74c2aeff75e652b6b015711364ff1560fbe40bbd5"
+    },
+    {
+      "name": "public-downloads.json",
+      "bytes": 1130,
+      "sha256": "720cbaa647140211045966d0f18c8b1fb4249ac77e20c2c5e8537840477b5868"
+    },
+    {
+      "name": "phone-execution.json",
+      "bytes": 974,
+      "sha256": "20cd67e12fc9825ccee7ea3e00ab3a1678805a7d6abb1f2c0eff5163d368c975"
+    },
+    {
+      "name": "phone-results.json",
+      "bytes": 3115,
+      "sha256": "7973d70a2d553847e9080be45401d08861a1caeeebf9f787adf3984559781aca"
+    },
+    {
+      "name": "catalog-table-layout.json",
+      "bytes": 301104,
+      "sha256": "cb5d85208e1d14d6ef35b67cd908bc5378da3843d1d909e055ca5f09e0e94f2e"
+    },
+    {
+      "name": "webkit-counter-320-ar.png",
+      "bytes": 111109,
+      "sha256": "63b04f6ba2878524f6a2096053dd0775036b8397d49661cf6f97e54f35a45d87"
+    },
+    {
+      "name": "webkit-product-draft-fr.png",
+      "bytes": 205687,
+      "sha256": "8eba319bf491f13fcc7ede247dafdedd3f5f36a5faf150bd0108495ce4a7971e"
+    },
+    {
+      "name": "webkit-dashboard-tablet-en.png",
+      "bytes": 504819,
+      "sha256": "e90c14c98a5ce3ea11b0fd6686db3010e56c56ed70bf07f7f42049f4e1a55571"
+    },
+    {
+      "name": "webkit-catalog-fr.png",
+      "bytes": 260795,
+      "sha256": "2f1d466492a3ca3114fca522032c9a252b7e6d479d16ba96e91ff77cf93a7dc7"
+    }
+  ],
+  "phoneSource": {
+    "commit": "ac0a737544f060886980b49d3a3eb250b02c5075",
+    "config": "playwright.phone.config.ts; working tree addition",
+    "engine": "Playwright WebKit 27.2; mobile/touch; not a physical iPhone"
+  }
+}

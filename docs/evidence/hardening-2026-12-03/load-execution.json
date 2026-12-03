@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "4957e8c3cd197a8f31e44230292b2bb4a687699c",
+  "startedAt": "2026-12-03T09:59:52.371Z",
+  "directory": "D:\\dipoo\\autoparts-official-main\\.local\\hardening-1796291991835",
+  "isolatedCluster": true,
+  "initialFreeBytes": 3064750080,
+  "minimumFreeBytes": 2102566912,
+  "diskGuardBytes": 671088640,
+  "postgresSettings": {
+    "maxConnections": 100,
+    "sharedBuffers": "128MB",
+    "maxWalSize": "128MB",
+    "minWalSize": "32MB",
+    "checkpointTimeout": "60s",
+    "fsync": true,
+    "synchronousCommit": true,
+    "fullPageWrites": true
+  },
+  "status": "PASS",
+  "benchmarkDatabase": "autoparts_load_1796292001314",
+  "finishedAt": "2026-12-03T10:10:10.554Z",
+  "finalFreeBytes": 2128105472
+}

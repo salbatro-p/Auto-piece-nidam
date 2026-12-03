@@ -759,6 +759,15 @@ td {
   color: var(--ink);
   min-height: 48px;
 }
+/* Keep table action labels intrinsic: WebKit can otherwise shrink an inline-flex
+   button to its padding and wrap its label a character per line. */
+.catalog-table .button,
+.catalog-table .text-button {
+  white-space: nowrap;
+}
+.catalog-table .product-cell {
+  min-inline-size: 200px;
+}
 .product-cell small {
   display: block;
   color: #63766b;

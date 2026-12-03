@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-03T10:22:34.764Z",
+  "release": "https://github.com/salbatro-p/Auto-piece-nidam/releases/tag/business-android-21",
+  "tag": "business-android-21",
+  "applicationSource": "6bbe6565cfdeddc64556ead09a82c28c39a7a4ce",
+  "verifiedPublicDownloads": true,
+  "assets": [
+    {
+      "name": "AutoParts-Business.apk",
+      "url": "https://github.com/salbatro-p/Auto-piece-nidam/releases/download/business-android-21/AutoParts-Business.apk?download=1",
+      "bytes": 403375,
+      "sha256": "c21f5a5fc3dee2c72a11f23fdbee4a5b93449720ecc7802e51ff8e2820f3e4c5"
+    },
+    {
+      "name": "SHA256.txt",
+      "url": "https://github.com/salbatro-p/Auto-piece-nidam/releases/download/business-android-21/SHA256.txt?download=1",
+      "bytes": 89,
+      "sha256": "f42a2e65f6c6871c842f0a390804c48605ca3796a3f5d07eb92767c707c7c88d"
+    },
+    {
+      "name": "START_HERE_AR.txt",
+      "url": "https://github.com/salbatro-p/Auto-piece-nidam/releases/download/business-android-21/START_HERE_AR.txt?download=1",
+      "bytes": 2298,
+      "sha256": "5b08fc70bd93494b78b185d69c1b793d0f9c5dc2fe1e84d8f606c5262ad6d1af"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "engine": "Playwright WebKit 27.2; mobile/touch; not a physical iPhone",
+  "configuration": [
+    {
+      "name": "",
+      "testDir": "D:/dipoo/autoparts-official-main/.local/phone-webkit-1796313423806/source/tests/e2e"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-12-03T15:57:25.109Z",
+    "duration": 166944.258,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "title": "I18N-05 login header, RTL, keyboard and accessibility — phone",
+      "file": "business.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 3631,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "I18N-05 login header, RTL, keyboard and accessibility — tablet",
+      "file": "business.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 4098,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "I18N-02 owner phone product image and carton receipt preserve drafts; screen matrix",
+      "file": "business.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 98811,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "Catalog table keeps readable content without viewport-sized empty rows across engines and languages",
+      "file": "catalog-table-layout.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 6062,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "Counter staff can distinguish similar long references and read price and stock at every supported size and language",
+      "file": "counter-readability.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 17672,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "Counter accepts consecutive scanner returns and resolves a lost reservation before another checkout action",
+      "file": "counter-recovery.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 2768,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "Counter explains warehouse limits and preserves quotes and reserved sales",
+      "file": "counter-stock-limit.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 27248,
+          "retry": 0
+        }
+      ]
+    },
+    {
+      "title": "Mobile sales navigation keeps the cart and focus through language changes and keyboard dismissal",
+      "file": "mobile-drawer.spec.ts",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 4597,
+          "retry": 0
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Mobile/touch browser engine emulation, not a physical device",
+    "Includes CSS fix and new row-layout regression; no stock/authentication changes"
+  ]
+}

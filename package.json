@@ -15,6 +15,7 @@
     "build": "vite build --config apps/business/vite.config.ts",
     "test": "node --env-file=.env --import=tsx --test tests/*.test.ts apps/api/tests/*.test.ts",
     "test:e2e": "playwright test",
+    "test:phones": "playwright test --config playwright.phone.config.ts",
     "db:migrate": "node --env-file=.env --import=tsx apps/api/src/migrate.ts",
     "db:seed": "node --env-file=.env --import=tsx apps/api/src/seed.ts",
     "demo:otp": "node --env-file=.env scripts/demo-otp.mjs",
