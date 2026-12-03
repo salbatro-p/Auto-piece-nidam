@@ -34,4 +34,6 @@ Photographs, generic diagrams and measured exact-reference drawings remain disti
 
 ## Disposition
 
+The final review also found two operational defects after the initial visual pass: the scheduled task could not resolve PowerShell, and Windows APK packaging made bundled asset paths unreadable on Android. These were reproduced in the actual scheduler environment and Android AssetManager respectively. The explicit validated tool path, stable verified runtime, JAR asset packaging and stronger native/archive checks fix them. The original task then succeeded; its archive restored all 50 tables with account/key recovery. APK23 passed 19 native checks and the full 84-point journey, with actual PDF rendering reviewed. [Current evidence](evidence/android-23-2026-12-03/results.json), [actual operations](evidence/android-23-2026-12-03/operations.json). The old online-dashboard check alone is no longer claimed as proof of bundled-interface readability.
+
 The observed local defects have concrete fixes and scoped test evidence. No evidence supports a promise of 100% company readiness or number-one international quality. Local software, real shop operation and future catalogue/Shop completeness remain separate in the acceptance matrix. Continue real onboarding and approved stock/hardware verification without resetting the company or substituting fictional records.

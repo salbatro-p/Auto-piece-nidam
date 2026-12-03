@@ -1,0 +1,25 @@
+{
+  "sourceCommit": "908b129e46a12608f6bc5fe5470469e0cd13d756",
+  "startedAt": "2026-12-03T16:22:37.154Z",
+  "browser": "NOT RUN here; full final-head CI group required",
+  "stages": {
+    "initialize-test-cluster": "PASS",
+    "start-test-cluster": "PASS",
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "build": "PASS",
+    "migrate": "PASS",
+    "seed": "PASS",
+    "core": "PASS",
+    "stop-test-cluster": "PASS"
+  },
+  "status": "PASS",
+  "finishedAt": "2026-12-03T16:25:45.927Z",
+  "core": {
+    "tests": 77,
+    "passed": 77,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 162600.893
+  }
+}

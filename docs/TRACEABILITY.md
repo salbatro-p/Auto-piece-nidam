@@ -8,6 +8,8 @@ Issue owner is Engineering unless a company reviewer is explicitly named. Actual
 
 ## Historical detailed register and continuing external gates
 
+Final implementation checkpoint `908b129` adds executable coverage for Android bundle readability and scheduler tool availability, alongside the catalogue WebKit layout regression. All 77 Windows core/API, 38 Chromium, eight WebKit and APK23's 19/84 native/journey checks passed in their recorded scopes. The actual scheduled archive matched all 50 public tables on isolated restore. The [current matrix](LOCAL_PHASE_1_ACCEPTANCE_2026-12-03.md) and [build23 evidence](evidence/android-23-2026-12-03/artifact-sha256.json) distinguish this from the superseded APK21 bundle claim and from the later mandatory merged-main check.
+
 ## Phase 1 outcomes and shared specification
 
 | ID / source | Requirement | Implementation path | Verification and required evidence | Current requirement status |
