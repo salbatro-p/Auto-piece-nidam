@@ -187,6 +187,13 @@ export function installAuth(app: FastifyInstance, pool: Pool) {
       throw new DomainError('CSRF_INVALID', 403);
     await pool.query('UPDATE sessions SET last_seen=now() WHERE token_hash=$1', [row.token_hash]);
   });
+  app.post('/api/auth/verify-password', {config:{rateLimit:{max:10,timeWindow:'1 minute'}}}, async request=>{
+    const {actor}=request as AuthedRequest;
+    const {password}=z.object({password:z.string().min(1).max(200)}).strict().parse(request.body);
+    const row=(await pool.query('SELECT password_hash FROM staff_users WHERE id=$1 AND org_id=$2 AND active',[actor.id,actor.org_id])).rows[0];
+    if(!row || !verifyPassword(password,row.password_hash))throw new DomainError('INVALID_CREDENTIALS',401);
+    return {valid:true};
+  });
   app.post('/api/auth/login', async (request, reply) => {
     const data = z
       .object({

@@ -608,6 +608,32 @@ export function registerInventory(app: FastifyInstance, pool: Pool) {
     ).rows;
     return { items: items.map((s) => ({ ...s, totalMinor: Number(s.totalMinor) })) };
   });
+  app.get('/api/offline/sales', async (request) => {
+    const {actor} = request as AuthedRequest;
+    if (!actor.permissions.some(permission=>['sell','returns','reports'].includes(permission)))
+      throw new DomainError('FORBIDDEN',403);
+    const {afterId} = z.object({afterId:uuid}).parse(request.query);
+    const scope = [actor.org_id,actor.warehouse_ids];
+    const rows = (await pool.query(
+      `SELECT s.*,o.name AS company_name FROM sales s JOIN organizations o ON o.id=s.org_id
+       WHERE s.org_id=$1 AND (cardinality($2::uuid[])=0 OR s.warehouse_id=ANY($2::uuid[]))
+       AND s.id>$3::uuid ORDER BY s.id LIMIT 100`,
+      [...scope,afterId],
+    )).rows;
+    const total = Number((await pool.query(
+      'SELECT count(*) AS total FROM sales WHERE org_id=$1 AND (cardinality($2::uuid[])=0 OR warehouse_id=ANY($2::uuid[]))',scope,
+    )).rows[0].total);
+    const lines = rows.length ? (await pool.query(
+      `SELECT sale_id,product_id AS "productId",sku,names,quantity,price_minor AS "priceMinor",returned
+       FROM sale_lines WHERE sale_id=ANY($1::uuid[]) ORDER BY sale_id,product_id`,[rows.map(sale=>sale.id)],
+    )).rows : [];
+    return {total,items:rows.map(sale=>({
+      id:sale.id,companyName:sale.company_name,createdAt:sale.created_at,status:sale.status,locale:sale.locale,
+      warehouseId:sale.warehouse_id,totalMinor:Number(sale.total_minor),subtotalMinor:Number(sale.subtotal_minor),
+      taxMinor:Number(sale.tax_minor),taxRateBps:sale.tax_rate_bps,taxInclusive:sale.tax_inclusive,taxConfigured:sale.tax_configured,
+      lines:lines.filter(line=>line.sale_id===sale.id).map(({sale_id,...line})=>({...line,priceMinor:Number(line.priceMinor)})),
+    }))};
+  });
   app.get('/api/sales/:id', async (request) => {
     const req = request as AuthedRequest;
     if (!req.actor.permissions.some((p) => ['sell', 'returns', 'reports'].includes(p)))

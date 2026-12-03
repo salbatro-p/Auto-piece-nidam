@@ -457,7 +457,7 @@ export function registerMediaCatalog(app: FastifyInstance, pool: Pool) {
     const actor = (request as AuthedRequest).actor,
       id = uuid.parse((request.params as any).id),
       q = z
-        .object({ size: z.enum(['thumbnail', 'display', 'source']).default('display') })
+        .object({ size: z.enum(['thumbnail', 'display', 'source']).default('display'), offline: z.enum(['true','false']).default('false') })
         .parse(request.query);
     const m = (
       await pool.query(
@@ -466,6 +466,14 @@ export function registerMediaCatalog(app: FastifyInstance, pool: Pool) {
       )
     ).rows[0];
     if (!m) throw new DomainError('NOT_FOUND', 404);
+    if (q.offline === 'true') {
+      if (!m.usable || q.size !== 'thumbnail') throw new DomainError('MEDIA_RIGHTS_BLOCKED',409);
+      const permission = await licenseFor(pool,actor,m.license_id,true);
+      if (!permission.offline_display_permitted) throw new DomainError('MEDIA_RIGHTS_BLOCKED',409);
+      reply.header('X-AutoParts-Offline-Allowed','1');
+      if (permission.expires_at) reply.header('X-AutoParts-Offline-Until',new Date(permission.expires_at).toISOString());
+      if (permission.attribution_text) reply.header('X-AutoParts-Attribution',encodeURIComponent(permission.attribution_text));
+    }
     if (!m.usable) {
       requirePermission(actor, 'catalog');
       if (!m.license_id) throw new DomainError('MEDIA_RIGHTS_BLOCKED', 409);
