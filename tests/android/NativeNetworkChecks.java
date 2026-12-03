@@ -50,6 +50,14 @@ public final class NativeNetworkChecks extends Instrumentation {
         throw new AssertionError("Native control unavailable: "+value);
     }
     private void click(String value)throws Exception{check("tap "+value,find(value,"android.widget.Button").performAction(AccessibilityNodeInfo.ACTION_CLICK));Thread.sleep(400);}
+    private AccessibilityNodeInfo findId(String id)throws Exception{
+        for(int retry=0;retry<80;retry++){
+            AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
+            if(root!=null)for(AccessibilityNodeInfo node:root.findAccessibilityNodeInfosByViewId(id))if(node.isVisibleToUser())return node;
+            Thread.sleep(150);
+        }
+        throw new AssertionError("Native control ID unavailable: "+id);
+    }
     private void screenshot(String name)throws Exception{
         Thread.sleep(450);waitForIdleSync();
         File directory=new File(getTargetContext().getExternalFilesDir(null),"verification");directory.mkdirs();
@@ -90,6 +98,8 @@ public final class NativeNetworkChecks extends Instrumentation {
         Activity activity=null;
         int outcome=Activity.RESULT_CANCELED;
         try{
+            android.accessibilityservice.AccessibilityServiceInfo service=getUiAutomation().getServiceInfo();
+            service.flags|=android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;getUiAutomation().setServiceInfo(service);
             String origin=arguments.getString("origin"),email=arguments.getString("email"),password=arguments.getString("password");
             if(!email.endsWith("@example.invalid")||!origin.equals("https://10.0.2.2:4298"))throw new AssertionError("Explicit synthetic emulator fixture required");
             shell("svc wifi enable");shell("svc data enable");
@@ -183,6 +193,8 @@ public final class NativeNetworkChecks extends Instrumentation {
             click(Words.get("online","en"));
             waitScript(activity,"Boolean(document.querySelector('[data-testid=nav-dashboard]'))");
             check("bundled complete Business interface reaches owner dashboard",true);
+            waitScript(activity,"AutoPartsNative.getPendingLanguage('"+completed[0].getString("userId")+"') === ''");
+            check("offline language preference synchronizes for its authenticated user",true);
             screenshot("online-dashboard");
             final String exportName="android-verification-"+System.currentTimeMillis()+".csv";
             script(activity,"(function(){var a=document.createElement('a');a.download='"+exportName+"';a.href=URL.createObjectURL(new Blob(['SKU,Qty\\nANDROID-QA,1\\n'],{type:'text/csv'}));document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);})()");
@@ -193,8 +205,47 @@ public final class NativeNetworkChecks extends Instrumentation {
                 byte[] bytes=new byte[1024];int size;while((size=inputFile.read(bytes))!=-1)outputFile.write(bytes,0,size);
                 check("native export saves exact UTF-8 file bytes",outputFile.toString("UTF-8").equals("SKU,Qty\nANDROID-QA,1\n"));
             }
-            script(activity,"window.print()");find("Save as PDF",null);screenshot("android-print");
-            check("Android printing opens without an external browser",true);shell("input keyevent 4");Thread.sleep(600);
+            script(activity,"document.querySelector('[data-testid=nav-pos]').click()");
+            waitScript(activity,"Boolean(document.querySelector('.recent-sales .list-row'))");
+            script(activity,"document.querySelector('.recent-sales .list-row').click()");
+            waitScript(activity,"Boolean(document.querySelector('[data-testid=receipt]'))");
+            String saleId=new JSONArray("["+script(activity,"document.querySelector('[data-testid=receipt]').dataset.saleId")+"]").getString(0);
+            check("native print targets an actual saved company receipt",store.find("receipts",saleId,2).size()==1);
+            script(activity,"window.print()");
+            try{find("Save as PDF",null);}catch(AssertionError noDefaultPrinter){
+                AccessibilityNodeInfo choose=find("Select a printer",null);while(choose!=null&&!choose.isClickable())choose=choose.getParent();
+                if(choose==null||!choose.performAction(AccessibilityNodeInfo.ACTION_CLICK))throw new AssertionError("Printer selection unavailable");
+                AccessibilityNodeInfo pdf=find("Save as PDF",null);while(pdf!=null&&!pdf.isClickable())pdf=pdf.getParent();
+                if(pdf==null||!pdf.performAction(AccessibilityNodeInfo.ACTION_CLICK))throw new AssertionError("PDF destination unavailable");
+            }
+            find("Save as PDF",null);screenshot("android-print");
+            check("Android printing opens without an external browser",true);
+            check("save receipt PDF",findId("com.android.printspooler:id/print_button").performAction(AccessibilityNodeInfo.ACTION_CLICK));
+            AccessibilityNodeInfo filename=find("AutoParts","android.widget.EditText");
+            String pdfName="receipt-verification-"+System.currentTimeMillis()+".pdf";
+            Bundle pdfText=new Bundle();pdfText.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,pdfName);
+            check("choose receipt PDF filename",filename.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,pdfText));click("Save");
+            File verification=new File(getTargetContext().getExternalFilesDir(null),"verification");
+            File receiptPdf=new File(verification,"receipt.pdf");
+            int darkPixels=0,pdfPages=0;
+            for(int retry=0;retry<50;retry++){
+                shell("cp /sdcard/Download/"+pdfName+" "+receiptPdf.getAbsolutePath());
+                try(ParcelFileDescriptor descriptor=ParcelFileDescriptor.open(receiptPdf,ParcelFileDescriptor.MODE_READ_ONLY);
+                    android.graphics.pdf.PdfRenderer pdf=new android.graphics.pdf.PdfRenderer(descriptor)){
+                    pdfPages=pdf.getPageCount();
+                    try(android.graphics.pdf.PdfRenderer.Page page=pdf.openPage(0)){
+                        android.graphics.Bitmap bitmap=android.graphics.Bitmap.createBitmap(480,680,android.graphics.Bitmap.Config.ARGB_8888);
+                        bitmap.eraseColor(android.graphics.Color.WHITE);page.render(bitmap,null,null,android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_PRINT);
+                        int[] pixels=new int[480*680];bitmap.getPixels(pixels,0,480,0,0,480,680);
+                        for(int pixel:pixels)if(android.graphics.Color.red(pixel)<150&&android.graphics.Color.green(pixel)<150&&android.graphics.Color.blue(pixel)<150)darkPixels++;
+                        try(FileOutputStream image=new FileOutputStream(new File(verification,"receipt-pdf-render.png"))){bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,image);}
+                        bitmap.recycle();
+                    }
+                    break;
+                }catch(java.io.IOException pending){Thread.sleep(200);}
+            }
+            check("saved receipt PDF contains rendered text instead of a blank workspace",pdfPages>0&&darkPixels>100);
+            waitScript(activity,"Boolean(document.querySelector('[data-testid=receipt]'))");
             // Hold background erasure briefly: logout must block access before disk cleanup completes.
             java.lang.reflect.Field queueField=MainActivity.class.getDeclaredField("downloads");queueField.setAccessible(true);
             java.util.concurrent.ExecutorService queue=(java.util.concurrent.ExecutorService)queueField.get(activity);

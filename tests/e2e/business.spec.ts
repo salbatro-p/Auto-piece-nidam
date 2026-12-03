@@ -144,6 +144,11 @@ test('I18N-01 tablet mid-sale language changes and lost response produce exactly
     await expect(page.getByTestId('receipt-date')).toHaveText(expectedDate);
     await expect(page.getByTestId('receipt-date')).toHaveAttribute('datetime', savedSale.createdAt);
     await capture(page, `tablet-receipt-${locale}`, testInfo);
+    await page.emulateMedia({media:'print'});
+    await expect(page.getByTestId('receipt')).toBeVisible();
+    await expect(page.getByTestId('receipt-total')).toBeVisible();
+    await expect(page.locator('.app-layout')).toBeHidden();
+    await page.emulateMedia({media:'screen'});
     const viewport=page.viewportSize()!;
     await page.setViewportSize({width:320,height:700});
     const amounts=page.getByTestId('receipt').locator('.receipt-line > bdi, .total-row > bdi, .receipt-total strong:last-child > bdi');
