@@ -26,7 +26,7 @@ async function health() {
     const req = get(origin.origin+'/api/config',{ca:certificate,timeout:3500},res=>{
       let body=''; res.on('data',buf=>body+=buf);
       res.on('end',()=>{try {
-        if(res.statusCode!==200 || JSON.parse(body).demo!==false || JSON.parse(body).passwordOnlyLogin!==false)
+        if(res.statusCode!==200 || JSON.parse(body).demo!==false || JSON.parse(body).passwordOnlyLogin!==(settings.COMPANY_PASSWORD_ONLY==='true'))
           throw new Error('Unexpected company configuration');
         ok();
       } catch(error){fail(error);}});

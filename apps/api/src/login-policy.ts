@@ -3,6 +3,11 @@ import type { FastifyRequest } from 'fastify';
 const loopbackHosts = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 const loopbackAddresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 
+/** An explicit installation policy for the private company's owner and staff. */
+export function companyPasswordLogin(workspaceKind: string | undefined, env: NodeJS.ProcessEnv = process.env) {
+  return workspaceKind === 'company' && env.COMPANY_PASSWORD_ONLY === 'true';
+}
+
 // Explicit local-preview preference; enrolled MFA remains mandatory everywhere else.
 export function localPasswordLogin(
   request: Pick<FastifyRequest, 'ip' | 'hostname'>,

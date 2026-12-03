@@ -17,6 +17,7 @@ import { insertProduct, productSchema } from './catalog.js';
 import {contentValue} from '../../../packages/i18n/src/index.js';
 import { businessDayBounds } from '../../../packages/i18n/src/date-time.js';
 import { stockAge } from './stock-age.js';
+import { companyPasswordLogin } from './login-policy.js';
 import {csvCell} from './catalog-export.js';
 const uuid = z.string().uuid();
 export function registerOperations(app: FastifyInstance, pool: Pool) {
@@ -354,12 +355,13 @@ export function registerOperations(app: FastifyInstance, pool: Pool) {
         .parse(request.body);
       const row = (
         await pool.query(
-          'SELECT email,name,role,expires_at AS "expiresAt" FROM invitations WHERE token_hash=$1 AND expires_at>now() AND accepted_at IS NULL',
+          'SELECT i.email,i.name,i.role,i.expires_at AS "expiresAt",o.workspace_kind FROM invitations i JOIN organizations o ON o.id=i.org_id WHERE i.token_hash=$1 AND i.expires_at>now() AND i.accepted_at IS NULL',
           [hash(d.token)],
         )
       ).rows[0];
       if (!row) throw new DomainError('INVITATION_INVALID', 400);
-      return row;
+      const {workspace_kind, ...invitation} = row;
+      return {...invitation, mfaRequired: ['owner','manager'].includes(invitation.role) && !companyPasswordLogin(workspace_kind)};
     },
   );
   mutation(
@@ -408,13 +410,14 @@ export function registerOperations(app: FastifyInstance, pool: Pool) {
       return transaction(pool, async (c) => {
         const invitation = (
           await c.query(
-            'SELECT * FROM invitations WHERE token_hash=$1 AND expires_at>now() AND accepted_at IS NULL FOR UPDATE',
+            'SELECT i.*,o.workspace_kind FROM invitations i JOIN organizations o ON o.id=i.org_id WHERE i.token_hash=$1 AND i.expires_at>now() AND i.accepted_at IS NULL FOR UPDATE OF i',
             [hash(d.token)],
           )
         ).rows[0];
         if (!invitation) throw new DomainError('INVITATION_INVALID', 400);
         if (
           ['owner', 'manager'].includes(invitation.role) &&
+          !companyPasswordLogin(invitation.workspace_kind) &&
           (!d.mfaSecret || !d.totp || totp(d.mfaSecret) !== d.totp)
         )
           throw new DomainError('MFA_REQUIRED', 400);
