@@ -9,6 +9,7 @@ import { migrate } from '../src/migrate.js';
 import { seed } from '../src/seed.js';
 import { totp } from '../src/auth.js';
 import { expireReservations } from '../src/inventory.js';
+import { stockAge } from '../src/stock-age.js';
 import { processOutbox } from '../src/worker.js';
 import { processImportChunk } from '../src/imports.js';
 import { ORG_ID, transaction, hash } from '../src/db.js';
@@ -19,6 +20,7 @@ import {ImageArchive} from '../../business/src/image-manifest.js';
 import moment from 'moment-timezone';
 import { processCatalogFeed } from '../src/catalog-feeds.js';
 import { processOriginalVisual } from '../src/original-visuals.js';
+import { stockQualityCases } from './stock-quality-cases.js';
 
 type Session = { cookie: string; csrf: string; id: string };
 let app: FastifyInstance, pool: Pool, maintenance: Pool;
@@ -29,6 +31,44 @@ const observations: { id: string; status: string; durationMs: number }[] = [];
 const started = new Date().toISOString();
 const localUrl = new URL(process.env.DATABASE_URL!);
 const evidencePath = 'docs/evidence/api-integration.json';
+
+test('Stock quality protects reserved units, return bins and legacy physical reconciliation',
+  ()=>measured('STOCK-QUALITY',()=>stockQualityCases({owner,sales,warehouse,pool,counter,request,product})));
+
+test('Stock aging uses scoped opening stock, recent sales and current availability', async () => {
+  const location = await pool.query(
+    'INSERT INTO warehouses(org_id,code,name) VALUES($1,$2,$3) RETURNING id',
+    [ORG_ID, 'AGE-' + randomUUID().slice(0,8), 'Aging test'],
+  );
+  const warehouseId = location.rows[0].id;
+  const scope = { org_id: ORG_ID, warehouse_ids: [warehouseId] };
+  const held = await product(), sold = await product(), reserved = await product(), recent = await product();
+  async function receive(productId: string, wh: string) {
+    const response = await request(owner,'POST','/api/inventory/receipts',{
+      productId, warehouseId: wh, quantity: 8, unit: 'PCS', reference: 'AGE-' + randomUUID(),
+    });
+    assert.equal(response.statusCode,200,response.body);
+  }
+  for (const part of [held,sold,reserved]) await receive(part.id,warehouseId);
+  const insufficient = await stockAge(pool,scope,new Date(Date.now() - 90 * 86400000));
+  assert.equal(insufficient.historyAvailable,false);
+  assert.equal(insufficient.slowMoving,null);
+  const cutoff = (await pool.query('SELECT clock_timestamp()::text AS instant')).rows[0].instant;
+  await receive(recent.id,warehouseId);
+  await receive(held.id,depot);
+  for (const [id,wh] of [[sold.id,warehouseId],[held.id,depot]]) {
+    const sale = await request(owner,'POST','/api/sales',{ warehouseId: wh, lines: [{productId:id,quantity:1}], locale:'en' });
+    assert.equal(sale.statusCode,200,sale.body);
+  }
+  const hold = await request(owner,'POST','/api/inventory/reservations',{
+    warehouseId,lines:[{productId:reserved.id,quantity:8}],
+  });
+  assert.equal(hold.statusCode,200,hold.body);
+  const result = await stockAge(pool,scope,cutoff);
+  assert.equal(result.historyAvailable,true);
+  assert.equal(result.slowMoving,1);
+  assert.deepEqual(result.slowMovingExamples,[{sku:held.data.sku,pieces:8}]);
+});
 
 test('Dashboard totals equal scoped physical balances and protect cost information',()=>measured('DASHBOARD-SCOPE',async()=>{
  const p=await product(5,{manufacturerPartNo:'DASH-01'});await request(owner,'POST','/api/inventory/receipts',{productId:p.id,warehouseId:depot,quantity:7,unit:'PCS',reference:'DASH-'+randomUUID()});
@@ -144,7 +184,16 @@ test('Localized product export retains identifiers, escapes formulas and hides c
 }));
 test('Private OpenAPI describes domain bodies, path identifiers and authentication accurately',()=>measured('API-CONTRACT',async()=>{
  const result=await request(owner,'GET','/api/openapi.json');assert.equal(result.statusCode,200);
- const spec=result.json();assert.equal(spec.openapi,'3.1.0');assert.equal(spec.paths['/api/inventory/receipts'].post.requestBody.content['application/json'].schema.properties.quantity.type,'integer');
+ const spec=result.json();assert.equal(spec.openapi,'3.1.0');
+ const shapes = spec.paths['/api/inventory/receipts'].post.requestBody.content['application/json'].schema.anyOf;
+ assert.equal(shapes.length,2);
+ const single = shapes.find((shape:any)=>shape.required.includes('productId'));
+ const batch = shapes.find((shape:any)=>shape.required.includes('lines'));
+ assert.equal(single.properties.quantity.type,'integer');
+ assert.equal(batch.properties.lines.items.properties.quantity.type,'integer');
+ assert.equal(batch.properties.lines.minItems,1);
+ assert.equal(batch.properties.lines.maxItems,100);
+ assert.ok(shapes.every((shape:any)=>shape.additionalProperties===false && shape.required.includes('reference')));
  assert.deepEqual(spec.paths['/api/auth/login'].post.security,[]);
  assert.ok(spec.paths['/api/products/{id}/update'].parameters.some((p:any)=>p.name==='id'&&p.required));
  assert.ok(spec.paths['/api/products/{id}/update'].post.parameters.some((p:any)=>p.name==='Idempotency-Key'&&p.required));
@@ -196,6 +245,80 @@ test('Supplier references retain exact identifiers and reject stale edits; repla
  assert.equal(Number((await pool.query('SELECT count(*) FROM fitments WHERE product_id=ANY($1::uuid[])',[[a.id,b.id,c.id]])).rows[0].count),0);
  assert.equal((await request(owner,'POST',`/api/suppliers/${randomUUID()}/items`,body)).statusCode,404);
 }));
+
+test('Delivery notes receive multiple products, shelves and conditions atomically against one order', () =>
+  measured('MULTILINE-RECEIPT', async () => {
+    const path = '/api/inventory/receipts';
+    const a = await product(), b = await product();
+    const supplier = await request(owner, 'POST', '/api/suppliers', { name: 'Receipt QA ' + randomUUID() });
+    assert.equal(supplier.statusCode, 200, supplier.body);
+    const po = await request(owner, 'POST', '/api/purchases', {
+      supplierId: supplier.json().id, warehouseId: counter, reference: randomUUID(),
+      lines: [{ productId: a.id, quantity: 13, costMinor: 100 }, { productId: b.id, quantity: 5, costMinor: 10 }],
+    });
+    assert.equal(po.statusCode, 200, po.body);
+    const purchaseId = po.json().id;
+    const shelf = await request(owner, 'POST', '/api/bins', { warehouseId: counter, code: randomUUID() });
+    assert.equal(shelf.statusCode, 200, shelf.body);
+    const binId = shelf.json().id;
+    const lines = [
+      { productId: a.id.toUpperCase(), quantity: 1, unit: 'CARTON', expectedPackSize: 10 },
+      { productId: a.id, quantity: 3, unit: 'PCS', condition: 'QUARANTINE', binId },
+      { productId: b.id, quantity: 3, unit: 'PCS', condition: 'DAMAGED', binId },
+    ];
+    const delivery = { warehouseId: counter.toUpperCase(), purchaseId, reference: 'QA-' + randomUUID(), lines };
+    const orderState = async () => (await pool.query(
+      'SELECT status, received FROM purchase_orders o JOIN purchase_lines l ON o.id=l.purchase_id WHERE o.id=$1 ORDER BY l.quantity DESC',
+      [purchaseId])).rows;
+    assert.equal((await request(sales, 'POST', path, delivery)).statusCode, 403);
+    assert.equal((await request(owner, 'POST', path, { ...delivery, productId: a.id })).statusCode, 400);
+    const badBin = await request(owner, 'POST', path, { ...delivery,
+      lines: [...lines.slice(0, 2), { ...lines[2], binId: randomUUID() }] });
+    assert.equal(badBin.statusCode, 404, badBin.body);
+    const over = await request(owner, 'POST', path, { ...delivery,
+      lines: [...lines, { productId: a.id, quantity: 1, unit: 'PCS' }] });
+    assert.equal(over.json().code, 'RECEIVING_DISCREPANCY');
+    const stalePack = await request(owner, 'POST', path, { ...delivery,
+      lines: [{ ...lines[0], expectedPackSize: 9 }, ...lines.slice(1)] });
+    assert.equal(stalePack.json().code, 'EDIT_CONFLICT');
+    assert.deepEqual(await orderState(), [{ status: 'ORDERED', received: 0 }, { status: 'ORDERED', received: 0 }]);
+    assert.deepEqual(await balance(a.id), { on_hand: 0, reserved: 0, quarantine: 0, damaged: 0 });
+    assert.equal((await pool.query('SELECT id FROM business_documents WHERE reference=$1', [delivery.reference])).rowCount, 0);
+
+    const key = randomUUID();
+    const results = await Promise.all(Array.from({ length: 3 }, () => request(owner, 'POST', path, delivery, key)));
+    assert.ok(results.every(response => response.statusCode === 200), results[0]!.body);
+    const result = results[0]!.json();
+    assert.ok(results.every(response => response.json().id === result.id));
+    assert.equal(result.pieces, 16);
+    assert.equal(result.lines[0].productId, a.id);
+    assert.deepEqual(result.lines.map((line: { pieces: number }) => line.pieces), [10, 3, 3]);
+    const documents = (await pool.query('SELECT data FROM business_documents WHERE id=$1 AND reference=$2', [result.id, delivery.reference])).rows;
+    assert.equal(documents.length, 1);
+    assert.deepEqual(documents[0]!.data.lines, result.lines);
+    const events = (await pool.query("SELECT payload FROM outbox_events WHERE aggregate_id=$1 AND kind='StockReceived'", [result.id])).rows;
+    assert.equal(events.length, 1);
+    assert.deepEqual(events[0]!.payload.lines, result.lines);
+    assert.equal((await pool.query('SELECT id FROM stock_movements WHERE document_id=$1', [result.id])).rowCount, 3);
+    assert.deepEqual(await balance(a.id), { on_hand: 10, reserved: 0, quarantine: 3, damaged: 0 });
+    assert.deepEqual(await balance(b.id), { on_hand: 0, reserved: 0, quarantine: 0, damaged: 3 });
+    const hold = (await request(owner, 'GET', '/api/bins?warehouseId=' + counter + '&productId=' + a.id)).json().items;
+    assert.equal(hold.find((bin: { id: string }) => bin.id === binId).quarantine, 3);
+    assert.equal(hold.find((bin: { isDefault: boolean }) => bin.isDefault).onHand, 10);
+    assert.deepEqual(await orderState(), [{ status: 'PART_RECEIVED', received: 13 }, { status: 'PART_RECEIVED', received: 3 }]);
+    assert.equal((await request(owner, 'POST', path, { ...delivery, lines: lines.slice(1) }, key)).json().code, 'IDEMPOTENCY_CONFLICT');
+
+    const single = { productId: b.id, quantity: 2, unit: 'PCS', warehouseId: depot, reference: delivery.reference };
+    assert.equal((await request(owner, 'POST', path, single)).json().code, 'DUPLICATE_RECORD');
+    const nextReference = randomUUID();
+    const remaining = await request(owner, 'POST', path, { ...single, warehouseId: counter, purchaseId, reference: nextReference });
+    assert.equal(remaining.statusCode, 200, remaining.body);
+    assert.deepEqual(Object.keys(remaining.json()).sort(), ['id', 'pieces', 'status']);
+    assert.deepEqual(await orderState(), [{ status: 'RECEIVED', received: 13 }, { status: 'RECEIVED', received: 5 }]);
+    assert.equal((await request(owner, 'POST', path, { warehouseId: depot, reference: nextReference, lines: [lines[0]] })).json().code, 'DUPLICATE_RECORD');
+    assert.equal((await request(owner, 'GET', '/api/inventory/reconciliation')).json().balanced, true);
+    assert.equal((await request(owner, 'GET', '/api/bins/reconciliation')).json().balanced, true);
+  }));
 
 async function login(role: string, extra: Record<string, unknown> = {}): Promise<Session> {
   const res = await app.inject({

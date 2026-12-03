@@ -16,6 +16,7 @@ import { mutation } from './inventory.js';
 import { insertProduct, productSchema } from './catalog.js';
 import {contentValue} from '../../../packages/i18n/src/index.js';
 import { businessDayBounds } from '../../../packages/i18n/src/date-time.js';
+import { stockAge } from './stock-age.js';
 import {csvCell} from './catalog-export.js';
 const uuid = z.string().uuid();
 export function registerOperations(app: FastifyInstance, pool: Pool) {
@@ -479,7 +480,8 @@ export function registerOperations(app: FastifyInstance, pool: Pool) {
     const actor = (request as AuthedRequest).actor;
     const scope = [actor.org_id, actor.warehouse_ids];
     const businessDay = businessDayBounds();
-    const [summary, sales, imports, fitments, activity] = await Promise.all([
+    const lookbackStart = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+    const [summary, sales, imports, fitments, activity, age] = await Promise.all([
       transaction(pool,async c=>{
         await c.query("SET LOCAL work_mem='16MB'");
         return c.query(
@@ -509,6 +511,7 @@ export function registerOperations(app: FastifyInstance, pool: Pool) {
         'SELECT m.id,m.kind,p.sku,m.on_hand_delta AS "quantityDelta",m.created_at AS "createdAt" FROM stock_movements m JOIN products p ON p.id=m.product_id WHERE m.org_id=$1 AND (cardinality($2::uuid[])=0 OR m.warehouse_id=ANY($2::uuid[])) ORDER BY m.created_at DESC LIMIT 8',
         scope,
       ),
+      stockAge(pool, actor, lookbackStart),
     ]);
     const result = {
       ...summary.rows[0],
@@ -516,8 +519,7 @@ export function registerOperations(app: FastifyInstance, pool: Pool) {
       pendingImports: imports.rows[0].pending,
       pendingFitments: fitments.rows[0].pending,
       recentMovements: activity.rows,
-      slowMoving: null,
-      historyAvailable: false,
+      ...age,
     };
     if (!actor.permissions.includes('costs')) delete result.inventoryValueMinor;
     else result.inventoryValueMinor = Number(result.inventoryValueMinor);

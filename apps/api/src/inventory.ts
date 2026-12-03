@@ -13,7 +13,8 @@ import {
   warehouseScope,
 } from './db.js';
 import { type AuthedRequest, localeSchema, requirePermission } from './auth.js';
-import { postBinDeltas } from './bins.js';
+import { defaultBin, postBinDeltas } from './bins.js';
+import { inspectionLocations, saveReturnLocations } from './return-locations.js';
 import { readTax } from './pricing.js';
 import { priceTotals } from '../../../packages/contracts/src/pricing.js';
 
@@ -22,6 +23,24 @@ declare module 'fastify' {
   interface FastifyContextConfig { domainMutation?:boolean; requestBodySchema?:Record<string,unknown>; }
 }
 const qty = z.number().int().positive().max(1000000);
+const receiptId = uuid.toLowerCase();
+const receiptLine = z.object({
+  productId: receiptId,
+  quantity: qty,
+  unit: z.enum(['PCS', 'CARTON']),
+  expectedPackSize: z.number().int().positive().optional(),
+  condition: z.enum(['SELLABLE', 'QUARANTINE', 'DAMAGED']).default('SELLABLE'),
+  binId: receiptId.optional(),
+}).strict();
+const receiptHeader = z.object({
+  warehouseId: receiptId,
+  reference: z.string().trim().min(2).max(120),
+  purchaseId: receiptId.optional(),
+}).strict();
+const receiptSchema = z.union([
+  receiptHeader.extend(receiptLine.shape),
+  receiptHeader.extend({ lines: z.array(receiptLine).min(1).max(100) }),
+]);
 const lineSchema = z.object({ productId: uuid, quantity: qty }).strict();
 const linesSchema = z
   .array(lineSchema)
@@ -161,23 +180,26 @@ export function registerInventory(app: FastifyInstance, pool: Pool) {
     pool,
     '/api/inventory/receipts',
     'receive',
-    z
-      .object({
-        productId: uuid,
-        warehouseId: uuid,
-        quantity: qty,
-        unit: z.enum(['PCS', 'CARTON']),
-        reference: z.string().trim().min(2).max(120),
-        condition: z.enum(['SELLABLE', 'QUARANTINE', 'DAMAGED']).default('SELLABLE'),
-        binId: uuid.optional(),
-        purchaseId: uuid.optional(),
-      })
-      .strict(),
-    async (c, actor, d, req) => {
-      await lockBalances(c, actor, [d]);
-      const p = (await c.query('SELECT pack_size FROM products WHERE id=$1', [d.productId])).rows[0];
-      const pieces = d.quantity * (d.unit === 'CARTON' ? p.pack_size : 1);
-      if (pieces > 10000000) throw new DomainError('VALIDATION_ERROR');
+    receiptSchema,
+    async (c, actor, d: z.infer<typeof receiptSchema>, req) => {
+      const input = 'lines' in d ? d.lines : [d];
+      await lockBalances(c, actor, input.map(({ productId }) => ({ productId, warehouseId: d.warehouseId })));
+      const products = await c.query<{ id: string; pack_size: number }>(
+        'SELECT id,pack_size FROM products WHERE org_id=$1 AND id=ANY($2::uuid[])',
+        [actor.org_id, [...new Set(input.map(line => line.productId))]],
+      );
+      const packs = new Map(products.rows.map(p => [p.id, p.pack_size]));
+      const totals = new Map<string, number>();
+      const lines = input.map(({ productId, quantity, unit, condition, binId, expectedPackSize }) => {
+        const packSize = packs.get(productId)!;
+        if (unit === 'CARTON' && expectedPackSize !== undefined && expectedPackSize !== packSize)
+          throw new DomainError('EDIT_CONFLICT', 409);
+        const pieces = quantity * (unit === 'CARTON' ? packSize : 1);
+        if (pieces > 10000000) throw new DomainError('VALIDATION_ERROR');
+        totals.set(productId, (totals.get(productId) ?? 0) + pieces);
+        return { productId, quantity, unit, condition, ...(binId ? { binId } : {}), packSize, pieces };
+      });
+      const pieces = lines.reduce((sum, line) => sum + line.pieces, 0);
       if (d.purchaseId) {
         const po = (
           await c.query('SELECT * FROM purchase_orders WHERE id=$1 AND org_id=$2 FOR UPDATE', [
@@ -187,27 +209,30 @@ export function registerInventory(app: FastifyInstance, pool: Pool) {
         ).rows[0];
         if (!po || po.warehouse_id !== d.warehouseId || po.status === 'CANCELLED')
           throw new DomainError('INVALID_PURCHASE', 409);
-        const updated = await c.query(
-          'UPDATE purchase_lines SET received=received+$3 WHERE purchase_id=$1 AND product_id=$2 AND received+$3<=quantity RETURNING *',
-          [d.purchaseId, d.productId, pieces],
-        );
-        if (!updated.rowCount) throw new DomainError('RECEIVING_DISCREPANCY', 409);
+        for (const [productId, received] of totals) {
+          const updated = await c.query(
+            'UPDATE purchase_lines SET received=received+$3 WHERE purchase_id=$1 AND product_id=$2 AND quantity-received >= $3',
+            [d.purchaseId, productId, received],
+          );
+          if (!updated.rowCount) throw new DomainError('RECEIVING_DISCREPANCY', 409);
+        }
         await c.query(
           "UPDATE purchase_orders SET status=CASE WHEN EXISTS(SELECT 1 FROM purchase_lines WHERE purchase_id=$1 AND received<quantity) THEN 'PART_RECEIVED' ELSE 'RECEIVED' END WHERE id=$1",
           [d.purchaseId],
         );
       }
-      const id = await document(c, actor, 'RECEIPT', { ...d, pieces }, d.reference);
-      await movement(c, actor, id, d.productId, d.warehouseId, 'RECEIPT', req.id, {
-        binId: d.binId,
-        ...(d.condition === 'SELLABLE'
-          ? { onHand: pieces }
-          : d.condition === 'QUARANTINE'
-            ? { quarantine: pieces }
-            : { damaged: pieces }),
-      });
-      await outbox(c, actor, 'StockReceived', id, { productId: d.productId, pieces });
-      return { id, status: 'COMPLETED', pieces };
+      const detail = 'lines' in d ? { ...d, lines, pieces } : { ...d, pieces };
+      const id = await document(c, actor, 'RECEIPT', detail, d.reference);
+      for (const line of lines) {
+        await movement(c, actor, id, line.productId, d.warehouseId, 'RECEIPT', req.id, {
+          binId: line.binId,
+          onHand: line.condition === 'SELLABLE' ? line.pieces : 0,
+          quarantine: line.condition === 'QUARANTINE' ? line.pieces : 0,
+          damaged: line.condition === 'DAMAGED' ? line.pieces : 0,
+        });
+      }
+      await outbox(c, actor, 'StockReceived', id, 'lines' in d ? { lines, pieces } : { productId: d.productId, pieces });
+      return { id, status: 'COMPLETED', pieces, ...('lines' in d ? { lines } : {}) };
     },
   );
   mutation(
@@ -404,6 +429,7 @@ export function registerInventory(app: FastifyInstance, pool: Pool) {
         saleId: uuid,
         productId: uuid,
         warehouseId: uuid,
+        binId: uuid.optional(),
         quantity: qty,
         reason: z.string().trim().min(3).max(300),
       })
@@ -426,9 +452,11 @@ export function registerInventory(app: FastifyInstance, pool: Pool) {
         [id, actor.org_id, d.saleId, d.productId, d.warehouseId, d.quantity, d.reason, actor.id],
       );
       const doc = await document(c, actor, 'RETURN_INTAKE', { returnId: id, ...d });
+      const binId = d.binId ?? await defaultBin(c, actor, d.warehouseId);
       await movement(c, actor, doc, d.productId, d.warehouseId, 'RETURN_INTAKE', req.id, {
-        quarantine: d.quantity,
+        quarantine: d.quantity, binId,
       });
+      await saveReturnLocations(c, id, [{binId, quantity:d.quantity}], doc);
       return { id, status: 'QUARANTINE' };
     },
   );
@@ -446,11 +474,13 @@ export function registerInventory(app: FastifyInstance, pool: Pool) {
       if (!r) throw new DomainError('NOT_FOUND', 404);
       if (r.status !== 'QUARANTINE') throw new DomainError('ALREADY_PROCESSED', 409);
       await lockBalances(c, actor, [{ productId: r.product_id, warehouseId: r.warehouse_id }]);
-      const doc = await document(c, actor, 'RETURN_INSPECTED', { returnId: id, condition: d.condition });
-      await movement(c, actor, doc, r.product_id, r.warehouse_id, 'RETURN_INSPECTED', req.id, {
-        quarantine: -r.quantity,
-        ...(d.condition === 'SELLABLE' ? { onHand: r.quantity } : { damaged: r.quantity }),
-      });
+      const locations = await inspectionLocations(c, actor, r);
+      const doc = await document(c, actor, 'RETURN_INSPECTED', { returnId: id, condition: d.condition, locations });
+      for (const {binId,quantity} of locations)
+        await movement(c, actor, doc, r.product_id, r.warehouse_id, 'RETURN_INSPECTED', req.id, {
+          binId, quarantine: -quantity,
+          ...(d.condition === 'SELLABLE' ? { onHand: quantity } : { damaged: quantity }),
+        });
       await c.query('UPDATE returns SET status=$2,inspected_by=$3 WHERE id=$1', [id, d.condition, actor.id]);
       await outbox(c, actor, 'ReturnAccepted', id, d);
       return { id, status: d.condition };

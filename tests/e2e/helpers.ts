@@ -65,7 +65,10 @@ export async function switchLanguage(page: Page, locale: Locale) {
 }
 export async function navigate(page: Page, name: string) {
   const nav = page.getByTestId(`nav-${name}`);
-  if (!(await nav.isVisible())) await page.locator('.mobile-menu').click();
+  const menu = page.locator('.mobile-menu');
+  // A reload can finish before the authenticated navigation is mounted.
+  await expect(nav.or(menu).filter({ visible: true }).first()).toBeVisible();
+  if (!(await nav.isVisible())) await menu.click();
   await nav.click();
 }
 export async function checkHeader(page: Page) {

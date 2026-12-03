@@ -10,6 +10,14 @@
 .company-setup .completed-setup{margin-block-start:6px;border-top:1px solid var(--line)}
 .company-setup .completed-setup summary{min-height:44px;align-content:center;color:#365a4e;cursor:pointer;font-weight:600}
 .company-setup .completed-setup ul{margin-block-start:0}
+.stock-age { border-block-end: 1px solid var(--line); }
+.stock-age summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+.stock-age summary strong { margin-inline-start: .6em; }
+.stock-age p { margin-block: 4px 12px; }
+.stock-age ul { list-style: none; padding: 0; }
+.stock-age li { display: flex; justify-content: space-between; gap: 12px; padding-block: 4px; }
+.stock-age li bdi { overflow-wrap: anywhere; }
+.stock-age li span { white-space: nowrap; }
 @media(max-width:1100px){.metric-grid.owner-overview{grid-template-columns:repeat(3,minmax(0,1fr))}
 .owner-overview .metric.metric-sales{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px}
 .owner-overview .metric-sales strong{margin:0}.owner-overview .metric-sales small{flex-basis:100%}}

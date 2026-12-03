@@ -4,9 +4,10 @@ import { z } from 'zod';
 import { type Actor, document, DomainError, outbox, warehouseScope } from './db.js';
 import { type AuthedRequest } from './auth.js';
 import { lockBalances, mutation } from './inventory.js';
+import { requireFreeQuarantine } from './return-locations.js';
 const uuid = z.string().uuid();
 const columns = { onHand: 'on_hand', quarantine: 'quarantine', damaged: 'damaged' } as const;
-async function defaultBin(c: PoolClient, actor: Actor, warehouseId: string) {
+export async function defaultBin(c: PoolClient, actor: Actor, warehouseId: string) {
   return (
     await c.query(
       "INSERT INTO warehouse_bins(org_id,warehouse_id,code,is_default) VALUES($1,$2,'RECEIVING',true) ON CONFLICT(warehouse_id,code) DO UPDATE SET code=EXCLUDED.code RETURNING id",
@@ -162,6 +163,7 @@ export function registerBins(app: FastifyInstance, pool: Pool) {
         )
       ).rows;
       if (bins.length !== 2) throw new DomainError('NOT_FOUND', 404);
+      if (d.condition === 'QUARANTINE') await requireFreeQuarantine(c, actor, d, d.fromBinId, d.quantity);
       const id = await document(c, actor, 'BIN_TRANSFER', d),
         column =
           d.condition === 'SELLABLE' ? 'on_hand' : d.condition === 'QUARANTINE' ? 'quarantine' : 'damaged';
