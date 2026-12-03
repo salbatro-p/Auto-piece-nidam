@@ -6,7 +6,7 @@ import type { Pool } from 'pg';
 import { randomUUID } from 'node:crypto';
 import { audit, DomainError, ORG_ID, protectPool, preparePool, databaseConnectionErrors } from './db.js';
 import { type AuthedRequest, installAuth, requirePermission } from './auth.js';
-import { localPasswordLogin } from './login-policy.js';
+import { companyPasswordLogin, localPasswordLogin } from './login-policy.js';
 import { registerInventory } from './inventory.js';
 import { registerCatalog } from './catalog.js';
 import { registerOperations } from './operations.js';
@@ -140,7 +140,7 @@ export async function createApp(pool: Pool, options: { logger?: boolean } = {}) 
   app.get('/api/config', async (request) => {
     const org = (await pool.query('SELECT default_locale,workspace_kind FROM organizations WHERE id=$1', [ORG_ID])).rows[0];
     const demo = org?.workspace_kind === 'demo';
-    return { defaultLocale: org?.default_locale ?? 'fr', passwordOnlyLogin: demo && localPasswordLogin(request), demo };
+    return { defaultLocale: org?.default_locale ?? 'fr', passwordOnlyLogin: companyPasswordLogin(org?.workspace_kind) || demo && localPasswordLogin(request), demo };
   });
   registerCatalog(app, pool);
   registerInventory(app, pool);

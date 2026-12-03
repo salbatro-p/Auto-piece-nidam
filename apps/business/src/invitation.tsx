@@ -10,14 +10,14 @@ export function Invitation() {
   const { t, locale } = useApp();
   const [open, setOpen] = useState(false),
     [token, setToken] = useState(''),
-    [invite, setInvite] = useState<{ email: string; role: string } | null>(null),
+    [invite, setInvite] = useState<{ email: string; role: string; mfaRequired?: boolean } | null>(null),
     [password, setPassword] = useState(''),
     [secret, setSecret] = useState(''),
     [totp, setTotp] = useState(''),
     [done, setDone] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();
-  const privileged = invite && ['owner', 'manager'].includes(invite.role);
+  const privileged = invite && (invite.mfaRequired ?? ['owner', 'manager'].includes(invite.role));
   return (
     <>
       <button className="text-button" onClick={() => setOpen(true)}>
@@ -44,7 +44,7 @@ export function Invitation() {
               setError(undefined);
               try {
                 if (!invite) {
-                  const info = await api<{ email: string; role: string }>('/auth/invitation-info', {
+                  const info = await api<{ email: string; role: string; mfaRequired?: boolean }>('/auth/invitation-info', {
                     method: 'POST',
                     body: { token },
                   });

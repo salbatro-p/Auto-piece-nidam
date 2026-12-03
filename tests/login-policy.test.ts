@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { localPasswordLogin } from '../apps/api/src/login-policy.js';
+import { companyPasswordLogin, localPasswordLogin } from '../apps/api/src/login-policy.js';
+
+test('Company password login requires its explicit installation setting and a company workspace', () => {
+  assert.equal(companyPasswordLogin('company',{COMPANY_PASSWORD_ONLY:'true'}),true);
+  for(const kind of ['demo','unknown',undefined]) assert.equal(companyPasswordLogin(kind,{COMPANY_PASSWORD_ONLY:'true'}),false);
+  for(const value of [undefined,'false','1']) assert.equal(companyPasswordLogin('company',{COMPANY_PASSWORD_ONLY:value}),false);
+});
 
 const local = { ip: '127.0.0.1', hostname: 'localhost' };
 const enabled = {

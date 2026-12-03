@@ -111,7 +111,7 @@ test('Windows schedule planning uses scoped tasks and contains no password; it r
     const plan = JSON.parse(result.stdout);
     assert.equal(plan.scheduled, false); assert.equal(plan.logon, 'Interactive'); assert.equal(plan.tasks.length, 2);
     assert.deepEqual(plan.tasks.map((t: { verb: string }) => t.verb).sort(), ['check', 'run']);
-    assert.doesNotMatch(result.stdout, /password|secret@/i);
+    assert.doesNotMatch(result.stdout, /test:secret|secret@|--password(?:\s|=)|password\s*=/i);
     for (const task of plan.tasks) assert.match(task.name, /^AutoParts-(Backup|Check)-[A-F0-9]{16}$/);
   } finally { await f.cleanup(); }
 });

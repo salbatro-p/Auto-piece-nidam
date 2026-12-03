@@ -7,7 +7,8 @@ param(
   [ValidateRange(1024,65535)][int]$DatabasePort=55451,
   [ValidateRange(1024,65535)][int]$ApiPort=4357,
   [ValidateRange(1024,65535)][int]$WebPort=4267,
-  [string]$OpenSsl
+  [string]$OpenSsl,
+  [switch]$PasswordOnly
 )
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$false
@@ -66,6 +67,7 @@ try{
   Start-Database
   & $node scripts/prepare-local-cluster.mjs $privateDir $ApiPort $WebPort
   Confirm-Exit 'Prepare private company role'
+  [IO.File]::AppendAllText((Join-Path $privateDir 'application.env'),"`nCOMPANY_PASSWORD_ONLY=$($PasswordOnly.IsPresent.ToString().ToLowerInvariant())`n")
   & $OpenSsl req -x509 -newkey rsa:3072 -nodes -subj '/CN=AutoParts private localhost' -addext 'subjectAltName=IP:127.0.0.1' -keyout (Join-Path $privateDir 'localhost.key') -out (Join-Path $privateDir 'localhost.crt') -days 365 2> (Join-Path $privateDir 'certificate.log')
   Confirm-Exit 'Generate loopback certificate'
   $cfg=@{database='autoparts_company';company=$CompanyName;locale=$Language;owner=@{name=$OwnerName;email=$OwnerEmail};warehouses=@(@{code='MAIN';name='Main'})}
