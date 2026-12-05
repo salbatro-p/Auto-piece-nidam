@@ -1091,6 +1091,29 @@ test('MFA: sensitive-role OTP required, replay rejected, session revoked', () =>
     ]);
     assert.equal((await request(temp, 'GET', '/api/me')).statusCode, 401);
   }));
+test('An idle owner session cannot issue staff invitations; current authenticated owner access remains valid', async () => {
+  const token=randomUUID().replaceAll('-','')+randomUUID().replaceAll('-',''), csrf=randomUUID();
+  const email=`idle-${randomUUID()}@example.invalid`;
+  const lastSeen=new Date(Date.now()-630000);
+  await pool.query("INSERT INTO sessions(token_hash,user_id,csrf_token,expires_at,last_seen) VALUES($1,$2,$3,now()+interval '8 hours',$4)",
+    [hash(token),owner.id,csrf,lastSeen]);
+  const idle={cookie:`ap_business=${token}`,csrf,id:owner.id};
+  const payload={name:'Idle session verification',email,role:'sales',warehouseIds:[]};
+  try{
+    const rejected=await request(idle,'POST','/api/staff/invitations',payload);
+    assert.equal(rejected.statusCode,401);
+    assert.equal(rejected.json().code,'SESSION_EXPIRED');
+    assert.equal((await pool.query('SELECT count(*) FROM invitations WHERE email=$1',[email])).rows[0].count,'0');
+    assert.equal((await pool.query('SELECT last_seen FROM sessions WHERE token_hash=$1',[hash(token)])).rows[0].last_seen.getTime(),lastSeen.getTime());
+    const allowed=await request(owner,'POST','/api/staff/invitations',payload);
+    assert.equal(allowed.statusCode,200);
+    assert.equal((await pool.query('SELECT count(*) FROM invitations WHERE email=$1',[email])).rows[0].count,'1');
+  }finally{
+    await pool.query('DELETE FROM sessions WHERE token_hash=$1',[hash(token)]);
+    await pool.query('DELETE FROM invitations WHERE email=$1',[email]);
+  }
+});
+
 test('DATA-01 subset: previews reject duplicate/existing/formula rows; idempotent import and safe revert', () =>
   measured('DATA-01-SMALL', async () => {
     const p = await product();

@@ -13,6 +13,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24.16.0, cache: npm }
       - run: npm ci
+      - name: Install browser tools before creating an authenticated session
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y libnss3-tools
       - name: Configure an isolated company
         run: |
           umask 077
@@ -47,8 +51,6 @@ jobs:
           NODE_EXTRA_CA_CERTS="$RUNNER_TEMP/company-ca.crt" node --import=tsx scripts/company-network-check.mts --after-restart
       - name: Check staff activation and printed-receipt content in three languages
         run: |
-          npx playwright install --with-deps chromium
-          sudo apt-get install -y libnss3-tools
           for db in "$HOME/.pki/nssdb" "$HOME/.local/share/pki/nssdb"; do
             mkdir -p "$db"
             if [ ! -f "$db/cert9.db" ]; then certutil -N -d "sql:$db" --empty-password; fi

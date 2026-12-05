@@ -9,9 +9,18 @@ if(process.env.GITHUB_ACTIONS !== 'true'||!process.env.RUNNER_TEMP||!process.env
 const dir=process.env.RUNNER_TEMP;
 const origin='https://localhost';
 const {headers}=JSON.parse(await readFile(dir+'/company-session.json','utf8'));
+async function requireSuccess(response:Response, operation:string){
+  if(response.ok)return;
+  let code='UNEXPECTED_RESPONSE';
+  try{const body=await response.json();if(typeof body.code==='string'&&/^[A-Z_]{1,60}$/.test(body.code))code=body.code;}catch{}
+  // Print only an HTTP status and an allowlisted domain-code shape, never the
+  // response body, session cookie, CSRF value or invitation credentials.
+  throw new Error(`${operation}: HTTP ${response.status} ${code}`);
+}
+await requireSuccess(await fetch(origin+'/api/me',{headers}), 'Owner session before staff scenario');
 const invite=await fetch(origin+'/api/staff/invitations',{method:'POST',headers:{...headers,origin,'content-type':'application/json','idempotency-key':randomUUID()},
   body:JSON.stringify({name:'QA counter',email:'counter@example.invalid',role:'sales',warehouseIds:[]})});
-if(!invite.ok)throw new Error('Staff invitation failed');
+await requireSuccess(invite,'Staff invitation');
 const {token}=await invite.json(), password=randomBytes(24).toString('hex');
 const browser=await chromium.launch();
 try {

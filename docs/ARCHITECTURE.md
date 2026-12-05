@@ -1,5 +1,7 @@
 # Architecture and decisions
 
+Current context (5 December 2026): Business also has a signed native Android wrapper with bundled interface and encrypted read-only saved browsing. Both clients use the same authoritative API; Shop remains future scope. Windows company operation and Docker CI rehearsals now exist. ADR-002 describes the original local constraints, not a claim that later CI was never executed. See [current status](PROJECT_STATUS.md) and [the developer handoff](DEVELOPER_HANDOFF.md) for the latest tested boundaries and failed gate.
+
 ## Runtime boundaries
 
 ```mermaid
