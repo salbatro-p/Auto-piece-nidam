@@ -4,9 +4,9 @@
 
 Existing, working **AutoParts Business** for a Moroccan parts company: private tablet POS and owner phone, AR / FR / EN with RTL, one authoritative inventory backend. Continue this repository; preserve its code, data and history. **Full company adoption is not signed off.** Public AutoParts Shop is a separate Phase 2 application boundary and is not launched.
 
-**5 December 2026 checkpoint:** main `8337fa6` contains PR #21 and migration 018. Signed [Android build 23](https://github.com/salbatro-p/Auto-piece-nidam/releases/tag/business-android-23) is available. Main quality/browser and Android checks passed, but the company-network rehearsal failed after its test session expired during tool installation. The isolated fix is on `codex/ci-session-setup`; its validation is pending. [Status and exact evidence](docs/PROJECT_STATUS.md) separate passed software checks from current failures and real-company requirements. The live tracker records later changes without rewriting dated evidence.
+**5 December 2026 checkpoint:** baseline main `8337fa6` contains PR #21 and migration 018. Signed [Android build 23](https://github.com/salbatro-p/Auto-piece-nidam/releases/tag/business-android-23) is available. Its company-network rehearsal failed after a test session expired during tool installation; the bounded fix in [PR #23](https://github.com/salbatro-p/Auto-piece-nidam/pull/23) passed 78/78 Windows core/API cases and the exact-head company/staff/receipt/restore rehearsal. Full final-head checks and subsequent merged-main verification must still be accepted separately. [Status and exact evidence](docs/PROJECT_STATUS.md), [live tracker #22](https://github.com/salbatro-p/Auto-piece-nidam/issues/22) and the linked post-run report distinguish these checkpoints from real-company adoption.
 
-For the existing company use the [Windows owner guide](docs/WINDOWS_COMPANY_GUIDE_AR.md) and [Android guide](docs/ANDROID_BUSINESS_AR.md). The company is stored on D; its configured desktop address is `https://127.0.0.1:4289/`. At the 5 December inspection its services were stopped. The existing owner account must be reused; this company's explicitly chosen password-only policy is preserved. The demo addresses below are not the company.
+For the existing company use the [Windows owner guide](docs/WINDOWS_COMPANY_GUIDE_AR.md) and [Android guide](docs/ANDROID_BUSINESS_AR.md). The company is stored on D; its configured desktop address is `https://127.0.0.1:4289/`. Its existing Start path, owner login, AR/FR/EN and isolated recovery of a fresh scheduled archive passed on 5 December. Runtime availability can change when the host stops; use the guide's Status check. Reuse the activated owner and preserve this company's explicitly chosen password-only policy. The demo addresses below are not the company.
 
 ## Repository map
 
@@ -49,7 +49,7 @@ npm run preview:business
 
 Read `.local/DEMO-ACCESS.md` for the generated local demonstration credentials. Owner and manager require an authenticator code; `npm run demo:otp` displays the current **local demo** code. Never put credentials in commits, screenshots or chat. Accounts and stock are synthetic. Seeding an existing demo does not reset its transactions.
 
-For editing with automatic reload use `npm run dev:business` instead of the preview. Browser acceptance uses the built preview, including its real service worker and content security policy. On this workstation, if the default temporary directory is inaccessible, set `TEMP` and `TMP` to `D:\dipoo\AutoPartsMorocco-local-20261104\tmp` in the terminal before running Node tools.
+For editing with automatic reload use `npm run dev:business` instead of the preview. Browser acceptance uses the built preview, including its real service worker and content security policy. If the default temporary directory is inaccessible, choose an existing writable private temporary directory and set `TEMP` and `TMP` in that terminal before running Node tools.
 
 ## Implemented workflows
 
@@ -103,4 +103,4 @@ Run `node scripts/verify-evidence.mjs` to check that the saved source and eviden
 
 Images are held under `MEDIA_STORAGE_DIR` (default `.local/media`), outside public static hosting. The API authorizes every request and strips EXIF/location metadata while generating WebP source/display/thumbnail variants. Back up this directory with the matching database snapshot; the restore drill verifies every referenced file. Photo ZIPs are limited to 64 MB compressed/256 MB expanded, 10,000 manifest rows, and 4 MB per photo. Keep SKU/manufacturer identifiers as text. New assets always require review; a photograph never creates a verified fitment record.
 
-No production deployment, external provider connection, public publication or real-company import has been performed. Docker and CI definitions are supplied; running them in their target environments remains an acceptance task.
+The signed Android installer is publicly distributed on GitHub; no public production Business/Shop server or real-company stock import is deployed. The Docker company-network/staff/receipt/encrypted-restore rehearsal has actually executed in CI; consult the exact-source results above and the live tracker. Private shop equipment/network acceptance and off-host recovery custody remain separate operational gates.

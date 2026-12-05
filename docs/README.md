@@ -29,7 +29,7 @@
 
 ## Acceptance and history
 
-- [5 December status](PROJECT_STATUS.md) explains the current failed main rehearsal and pending fix.
+- [5 December status](PROJECT_STATUS.md) preserves the failed baseline rehearsal and subsequent bounded-fix/current-company verification; the live tracker records later final-head/main results.
 - [3 December matrix](LOCAL_PHASE_1_ACCEPTANCE_2026-12-03.md), [hardening measurements](CURRENT_HARDENING_2026-12-03.md).
 - [APK23 evidence/hashes](evidence/android-23-2026-12-03/artifact-sha256.json), [large-load/WebKit evidence](evidence/hardening-2026-12-03/artifact-sha256.json).
 - [Acceptance report index](ACCEPTANCE_REPORT.md), [22November matrix](LOCAL_PHASE1_2026-11-22.md), [workspace acceptance](WORKSPACE_ACCEPTANCE.md), [historical staging guide](STAGING_PILOT.md).
