@@ -1,5 +1,7 @@
 # AutoParts Business acceptance
 
+Latest continuation audit: [5 December status](PROJECT_STATUS.md) and [live tracker #22](https://github.com/salbatro-p/Auto-piece-nidam/issues/22). Main `8337fa6` passed quality/browser and Android checks but failed its company-network staff step; the preserved CI setup fix remains pending validation at this checkpoint. Later results must identify their exact head/main SHA. Historical passed reports below do not clear that failure.
+
 Current release investigation: [3 December local Phase 1 matrix](LOCAL_PHASE_1_ACCEPTANCE_2026-12-03.md), including Android, migration 018, actual company recovery, and explicit final-main/device gates. Earlier results below retain their historical scope.
 
 The [22 November local acceptance matrix](LOCAL_PHASE1_2026-11-22.md) covers the Windows company installation, migration 016, language checks and local recovery. Earlier dated observations follow.

@@ -1,5 +1,7 @@
 # Existing AutoParts Business work — current continuation plan
 
+**5 December continuation:** start with [current status](PROJECT_STATUS.md), [developer handoff](DEVELOPER_HANDOFF.md), [worklog](WORKLOG.md) and [live tracker #22](https://github.com/salbatro-p/Auto-piece-nidam/issues/22). Main `8337fa6` merged the work below; its browser/Android checks passed, but its company-network staff step failed after an idle-session gap during dependency installation. Preserved fix `7c6f27f` is pending validation on `codex/ci-session-setup`. Do not repeat completed product work or infer current success from an older run. The dated plan below is retained as history.
+
 ## Current checkpoint — 3 December 2026
 
 Continue the existing repository and company; do not restart, reseed or replace them. Main `4957e8c3cd197a8f31e44230292b2bb4a687699c` contains migration 018 and the signed Android client. Both original source copies were clean and safely fast-forwarded. The company remains on D, with its existing active owner and no invented inventory. The current objective still includes successful actual shop operation; a passing local suite alone does not close that objective.
